@@ -10,16 +10,25 @@ Rollbar.configure do |config|
     config.enabled = false
   end
 
-  # Reports carry technical data only: the values of parameters, request bodies, cookies, session and
-  # job data are scrubbed, the IP address and the signed-in user are left out. The request id of a
-  # report finds the request in our own logs.
+  # Reports carry only technical data about the error and the request id, which finds the full error in our
+  # logs: RollbarReport keeps an allowlist of fields and replaces messages. The allowlist also drops the
+  # person; setting person_id_method to nil instead makes Rollbar fail on every report of a request.
+  # The gem sends a report unchanged when a transform raises. While the app boots, before autoloading is set
+  # up, RollbarReport cannot be loaded, so such a report keeps no data at all.
+  config.transform << lambda do |options|
+    RollbarReport.minimize!(options[:payload])
+  rescue StandardError
+    options[:payload]["data"] = { environment: config.environment, level: "error", body: { message: { body: "[filtered] full message in the logs" } } }
+  end
+  # A failsafe report, sent when building or sending a report fails, would carry the original message. The
+  # gem still logs its own errors.
+  config.ignore_internal_errors = true
+  # A second layer under the allowlist: the values of parameters, request bodies, cookies, session and job
+  # data are scrubbed and the IP address is left out.
   config.scrub_fields = :scrub_all
   config.scrub_whitelist = %i[controller action job job_id]
   config.scrub_headers |= [ "Referer" ]
   config.collect_user_ip = false
-  # The person is dropped from the built report. Setting person_id_method to nil instead makes Rollbar
-  # fail on every report of a request (Rollbar::Item#ignored? calls to_sym on it).
-  config.transform << ->(options) { options[:payload]["data"].delete(:person) }
 
   # Requests for pages that do not exist come almost only from scanners, and reporting them used up the
   # rate limit of the project. They are still logged as 404.

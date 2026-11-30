@@ -79,6 +79,11 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      # The system tests run in Chrome for Testing (test/application_system_test_case.rb), which has no AppArmor
+      # profile, and Ubuntu 24.04 blocks the user namespaces its sandbox needs.
+      - name: Allow the Chrome sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Run tests
         env:
           RAILS_ENV: test
