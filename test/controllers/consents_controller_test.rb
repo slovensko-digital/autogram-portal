@@ -42,6 +42,34 @@ class ConsentsControllerTest < ActionDispatch::IntegrationTest
     assert_not @user.reload.accepted_current_policies?
   end
 
+  test "a new privacy policy version set ahead of time asks for consent once it takes effect" do
+    PolicyVersions.current.each do |policy_type, version|
+      @user.policy_consents.create!(policy_type: policy_type, policy_version: version, source: "re_consent", accepted_at: Time.current)
+    end
+    original = ENV["PRIVACY_VERSION"]
+    ENV["PRIVACY_VERSION"] = "2026-12-01T00:00:00Z"
+    sign_in @user
+
+    travel_to Time.utc(2026, 11, 30, 23, 59) do
+      post tenant_selection_path(tenant_id: tenants(:two).id)
+      get dashboard_path
+      assert_response :success
+    end
+
+    travel_to Time.utc(2026, 12, 1, 0, 1) do
+      get dashboard_path
+      assert_redirected_to new_consent_path
+
+      post consent_path, params: { agree_to_policies: "1" }
+      assert @user.policy_consents.for_policy("privacy", "2026-12-01T00:00:00Z").exists?
+
+      get dashboard_path
+      assert_response :success
+    end
+  ensure
+    ENV["PRIVACY_VERSION"] = original
+  end
+
   test "locale can be switched before a tenant is chosen" do
     sign_in @user
 

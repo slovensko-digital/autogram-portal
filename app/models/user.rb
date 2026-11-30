@@ -110,9 +110,12 @@ class User < ApplicationRecord
     nil
   end
 
+  # Before a version takes effect (PolicyVersions.in_force?) consent with an earlier one is enough.
   def accepted_current_policies?
     PolicyVersions.current.all? do |policy_type, version|
-      policy_consents.for_policy(policy_type, version).exists?
+      consents = policy_consents.where(policy_type: policy_type)
+      consents = consents.where(policy_version: version) if PolicyVersions.in_force?(version)
+      consents.exists?
     end
   end
 
