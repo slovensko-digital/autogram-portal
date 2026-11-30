@@ -47,4 +47,16 @@ class ErrorReportingTest < ActiveSupport::TestCase
   test "the gem sends no failsafe report, which would carry the original message" do
     assert_equal true, Rollbar.configuration.ignore_internal_errors
   end
+
+  test "a report made while the app boots, before RollbarReport can be loaded, carries no data" do
+    payload = { "access_token" => "t", "data" => { environment: "test", level: "error", body: { trace: { exception: { class: "RuntimeError", message: "boot failed for jan.novak@example.com" } } } } }
+    minimize = RollbarReport.method(:minimize!)
+    RollbarReport.define_singleton_method(:minimize!) { |_payload| raise NameError, "uninitialized constant RollbarReport" }
+
+    Rollbar.configuration.transform.sole.call(payload: payload)
+
+    assert_equal({ environment: Rollbar.configuration.environment, level: "error", body: { message: { body: RollbarReport::FILTERED_MESSAGE } } }, payload["data"])
+  ensure
+    RollbarReport.define_singleton_method(:minimize!, minimize)
+  end
 end

@@ -11,10 +11,15 @@ Rollbar.configure do |config|
   end
 
   # Reports carry only technical data about the error and the request id, which finds the full error in our
-  # logs: RollbarReport keeps an allowlist of fields and replaces messages. The lambda looks the module up
-  # when a report is built, not while the app boots. The allowlist also drops the person; setting
-  # person_id_method to nil instead makes Rollbar fail on every report of a request.
-  config.transform << ->(options) { RollbarReport.minimize!(options[:payload]) }
+  # logs: RollbarReport keeps an allowlist of fields and replaces messages. The allowlist also drops the
+  # person; setting person_id_method to nil instead makes Rollbar fail on every report of a request.
+  # The gem sends a report unchanged when a transform raises. While the app boots, before autoloading is set
+  # up, RollbarReport cannot be loaded, so such a report keeps no data at all.
+  config.transform << lambda do |options|
+    RollbarReport.minimize!(options[:payload])
+  rescue StandardError
+    options[:payload]["data"] = { environment: config.environment, level: "error", body: { message: { body: "[filtered] full message in the logs" } } }
+  end
   # A failsafe report, sent when building or sending a report fails, would carry the original message. The
   # gem still logs its own errors.
   config.ignore_internal_errors = true
