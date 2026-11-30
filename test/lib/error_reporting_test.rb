@@ -43,4 +43,8 @@ class ErrorReportingTest < ActiveSupport::TestCase
     assert_includes report, "NotificationMailer"
     assert_includes report, "signature_request"
   end
+
+  test "the gem sends no failsafe report, which would carry the original message" do
+    assert_equal true, Rollbar.configuration.ignore_internal_errors
+  end
 end
