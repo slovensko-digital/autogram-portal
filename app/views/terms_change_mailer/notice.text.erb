@@ -1,0 +1,13 @@
+<% content_for :footer_note, t(".reason.#{@variant}") -%>
+<%= t(".greeting") %>
+
+<%= t(".intro") %>
+
+<% @changes.each do |change| -%>
+- <%= change %>
+<% end -%>
+
+<%= t(".terms_link") %>: <%= TermsChangeMailer::TERMS_URL %>
+<%= t(".price_list_link") %>: <%= TermsChangeMailer::PRICE_LIST_URL %>
+
+<%= t(".closing.#{@variant}_html", email: "podpora@slovensko.digital") %>

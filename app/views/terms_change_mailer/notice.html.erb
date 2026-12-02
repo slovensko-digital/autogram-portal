@@ -1,0 +1,11 @@
+<% content_for :footer_note, t(".reason.#{@variant}") %>
+<%= render "mailer/badge", label: t(".badge"), tone: :blue %>
+<%= render "mailer/heading", title: t(".title"), message: [ t(".greeting"), t(".intro") ] %>
+<ul style="margin: 0 0 28px; padding: 0 0 0 20px; font-size: 16px; line-height: 1.6; color: #374151;">
+  <% @changes.each do |change| %>
+    <li style="margin: 0 0 10px;"><%= change %></li>
+  <% end %>
+</ul>
+<%= render "mailer/button", label: t(".terms_link"), url: TermsChangeMailer::TERMS_URL %>
+<%= render "mailer/button", label: t(".price_list_link"), url: TermsChangeMailer::PRICE_LIST_URL, variant: :secondary %>
+<p style="margin: 0 0 28px; font-size: 16px; line-height: 1.6; color: #374151;"><%= t(".closing.#{@variant}_html", email: mail_to("podpora@slovensko.digital")) %></p>
