@@ -42,6 +42,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_190000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "activity_events", force: :cascade do |t|
+    t.bigint "byte_size"
+    t.string "channel"
+    t.datetime "created_at", null: false
+    t.integer "documents_count"
+    t.string "kind", null: false
+    t.string "plan", null: false
+    t.string "signing_method"
+    t.bigint "tenant_id"
+    t.index ["kind", "created_at"], name: "index_activity_events_on_kind_and_created_at"
+    t.index ["tenant_id"], name: "index_activity_events_on_tenant_id"
+  end
+
   create_table "ades_signature_parameters", force: :cascade do |t|
     t.boolean "add_content_timestamp"
     t.string "container"
