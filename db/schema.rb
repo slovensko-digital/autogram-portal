@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -485,6 +485,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_190000) do
     t.index ["plan"], name: "index_tenants_on_plan"
   end
 
+  create_table "terms_change_notices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "effective_on", null: false
+    t.string "variant", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "effective_on"], name: "index_terms_change_notices_on_user_id_and_effective_on", unique: true
+  end
+
   create_table "usage_records", force: :cascade do |t|
     t.bigint "contract_id"
     t.datetime "created_at", null: false
@@ -630,6 +638,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_190000) do
   add_foreign_key "signer_contracts", "signers"
   add_foreign_key "signers", "recipients"
   add_foreign_key "signers", "users"
+  add_foreign_key "terms_change_notices", "users", on_delete: :cascade
   add_foreign_key "usage_records", "contracts", on_delete: :nullify
   add_foreign_key "usage_records", "tenants"
   add_foreign_key "user_policy_consents", "users"

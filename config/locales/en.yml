@@ -2994,6 +2994,24 @@ en:
       accept: "Accept invitation"
       open_portal: "Open Autogram Portal"
 
+  terms_change_mailer:
+    notice:
+      subject: "Changes to the Autogram Portal terms and price list from 1 January 2027"
+      title: "Changes to the terms and price list from 1 January 2027"
+      greeting: "Hello,"
+      intro: "from 1 January 2027, a new version of the General Terms and Conditions and of the Price List of the Autogram Portal service applies. The most important changes:"
+      changes:
+        counting: "We describe more precisely when a Document sent for signature counts."
+        test_environment: "We added terms for the free Test Environment at agp.dev.slovensko.digital."
+      terms_link: "General Terms and Conditions from 1 January 2027"
+      price_list_link: "Price List from 1 January 2027"
+      closing:
+        basic_html: "After 1 January, we will ask you to accept the new version when you sign in."
+        pro_html: "If you do not agree with the change, you can tell us by 31 December 2026 at %{email} and at the same time terminate the PRO plan as of the day the change takes effect."
+      reason:
+        basic: "We sent you this email because you have an account in Autogram Portal."
+        pro: "We sent you this email because you own an organization with the PRO plan in Autogram Portal."
+
   tenant_selections:
     show:
       title: "Choose an organization"

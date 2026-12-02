@@ -8,5 +8,9 @@
 <%= t('.team') %>
 
 --
+<% if content_for?(:footer_note) -%>
+<%= yield :footer_note %>
+
+<% end -%>
 <%= t('.operator') %>
 <%= Rails.application.config.footer[:provider_name] %>
