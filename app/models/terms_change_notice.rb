@@ -22,6 +22,9 @@
 #   TermsChangeNotice.recipients.count
 #   TermsChangeNotice.deliver_all(dry_run: true)   # counts those not notified yet, sends nothing
 #   TermsChangeNotice.deliver_all                  # sends
+#   GoodJob::Job.discarded.where(job_class: "TermsChangeMailer::DeliveryJob").count   # mails that failed for good
+#
+# A mail the SMTP server turns away for a while is retried over a few hours (TermsChangeMailer::DeliveryJob).
 class TermsChangeNotice < ApplicationRecord
   EFFECTIVE_ON = Date.new(2027, 1, 1)
 

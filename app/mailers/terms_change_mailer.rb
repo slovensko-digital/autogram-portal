@@ -3,6 +3,14 @@
 class TermsChangeMailer < ApplicationMailer
   TERMS_URL = "https://sluzby.slovensko.digital/autogram-portal/vseobecne-obchodne-podmienky/2027-01-01".freeze
   PRICE_LIST_URL = "https://sluzby.slovensko.digital/autogram-portal/cennik/2027-01-01".freeze
+  # The notice goes to everyone at once, so an SMTP server that turns mail away for a while (busy, over its
+  # sending limit, unreachable) gets it again later, over a few hours, instead of the notice being lost.
+  class DeliveryJob < ActionMailer::MailDeliveryJob
+    retry_on Net::SMTPServerBusy, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED, Errno::ECONNRESET,
+      wait: :polynomially_longer, attempts: 10
+  end
+  self.delivery_job = DeliveryJob
+
   VARIANTS = %w[basic pro].freeze
   CHANGES = %w[counting test_environment].freeze
 
