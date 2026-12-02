@@ -54,6 +54,7 @@ class User < ApplicationRecord
   has_many :identities, dependent: :destroy
   has_many :signers, dependent: :destroy
   has_many :policy_consents, class_name: "UserPolicyConsent", dependent: :destroy
+  has_many :terms_change_notices, dependent: :delete_all
 
   enum :qscd, {
     none: 0,
