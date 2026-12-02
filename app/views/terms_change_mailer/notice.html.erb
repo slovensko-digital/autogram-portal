@@ -1,5 +1,4 @@
 <% content_for :footer_note, t(".reason.#{@variant}") %>
-<%= render "mailer/badge", label: t(".badge"), tone: :blue %>
 <%= render "mailer/heading", title: t(".title"), message: [ t(".greeting"), t(".intro") ] %>
 <ul style="margin: 0 0 28px; padding: 0 0 0 20px; font-size: 16px; line-height: 1.6; color: #374151;">
   <% @changes.each do |change| %>

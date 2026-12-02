@@ -40,6 +40,13 @@ class TermsChangeMailerTest < ActionMailer::TestCase
     end
   end
 
+  test "the notice starts with its heading, without a badge" do
+    html = TermsChangeMailer.with(user: @user, variant: "basic").notice.html_part.body.decoded
+
+    assert_not_includes html, "Zmena podmienok"
+    assert_not_includes html, "border-radius: 999px"
+  end
+
   test "the notice is in the user's locale" do
     @user.update_columns(locale: "en")
 

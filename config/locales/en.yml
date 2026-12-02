@@ -2997,7 +2997,6 @@ en:
   terms_change_mailer:
     notice:
       subject: "Changes to the Autogram Portal terms and price list from 1 January 2027"
-      badge: "Terms change"
       title: "Changes to the terms and price list from 1 January 2027"
       greeting: "Hello,"
       intro: "from 1 January 2027, a new version of the General Terms and Conditions and of the Price List of the Autogram Portal service applies. The most important changes:"
