@@ -3002,9 +3002,7 @@ en:
       greeting: "Hello,"
       intro: "from 1 January 2027, a new version of the General Terms and Conditions and of the Price List of the Autogram Portal service applies. The most important changes:"
       changes:
-        counting: "We describe more precisely when a Document sent for signature counts: once, when you first ask someone else to sign it or when someone else signs it. Further requests, recipients and signatures of the same document no longer count. A document signed only by you does not count at all."
-        basic_limit: "The Basic plan includes 10 Documents sent for signature per month (previously 10 requested signatures)."
-        pro_price: "With the PRO plan, you pay for a Document sent for signature at most once, regardless of the number of recipients and signatures. Billing is based on the usage records you see in the organization settings."
+        counting: "We describe more precisely when a Document sent for signature counts."
         test_environment: "We added terms for the free Test Environment at agp.dev.slovensko.digital."
       terms_link: "General Terms and Conditions from 1 January 2027"
       price_list_link: "Price List from 1 January 2027"

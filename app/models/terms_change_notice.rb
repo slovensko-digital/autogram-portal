@@ -28,7 +28,7 @@ class TermsChangeNotice < ApplicationRecord
   belongs_to :user
 
   validates :effective_on, presence: true
-  validates :variant, inclusion: { in: TermsChangeMailer::CHANGES.keys }
+  validates :variant, inclusion: { in: TermsChangeMailer::VARIANTS }
 
   # Owners of PRO organizations, also without consent: PRO is ordered, so their address is known to be theirs.
   def self.pro_owners

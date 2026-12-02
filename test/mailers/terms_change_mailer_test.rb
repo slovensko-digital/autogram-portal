@@ -12,8 +12,7 @@ class TermsChangeMailerTest < ActionMailer::TestCase
     assert_equal [ @user.email ], mail.to
     assert_equal "Zmena obchodných podmienok a cenníka Autogram Portalu od 1. 1. 2027", mail.subject
     each_part(mail) do |body|
-      assert_includes body, "kedy sa Dokument odoslaný na podpis započíta"
-      assert_includes body, "10 Dokumentov odoslaných na podpis"
+      assert_changes_in body
       assert_includes body, "požiadame o súhlas"
       assert_includes body, TermsChangeMailer::TERMS_URL
       assert_includes body, TermsChangeMailer::PRICE_LIST_URL
@@ -25,8 +24,7 @@ class TermsChangeMailerTest < ActionMailer::TestCase
     mail = TermsChangeMailer.with(user: @user, variant: "pro").notice
 
     each_part(mail) do |body|
-      assert_includes body, "kedy sa Dokument odoslaný na podpis započíta"
-      assert_includes body, "najviac raz"
+      assert_changes_in body
       assert_includes body, "do 31. decembra 2026"
       assert_includes body, "podpora@slovensko.digital"
       assert_includes body, TermsChangeMailer::TERMS_URL
@@ -45,6 +43,13 @@ class TermsChangeMailerTest < ActionMailer::TestCase
   end
 
   private
+
+  # Only the two changes, without the details the terms describe.
+  def assert_changes_in(body)
+    assert_includes body, "Presnejšie sme opísali, kedy sa Dokument odoslaný na podpis započíta."
+    assert_includes body, "Pribudli podmienky bezplatného Testovacieho prostredia na agp.dev.slovensko.digital."
+    [ "Ďalšie výzvy", "10 Dokumentov", "najviac raz" ].each { |detail| assert_not_includes body, detail }
+  end
 
   def each_part(mail)
     [ mail.html_part, mail.text_part ].each { |part| yield CGI.unescapeHTML(part.body.decoded) }

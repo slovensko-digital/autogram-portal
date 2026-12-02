@@ -2941,9 +2941,7 @@ sk:
       greeting: "Dobrý deň,"
       intro: "od 1. januára 2027 platí nové znenie Všeobecných obchodných podmienok a Cenníka služby Autogram Portal. Najdôležitejšie zmeny:"
       changes:
-        counting: "Presnejšie sme opísali, kedy sa Dokument odoslaný na podpis započíta: raz, keď ho prvýkrát dáte podpísať niekomu inému alebo keď ho niekto iný podpíše. Ďalšie výzvy, príjemcovia a podpisy toho istého dokumentu sa už nezapočítajú. Dokument, ktorý podpíšete len vy sami, sa nezapočíta vôbec."
-        basic_limit: "Balík Basic obsahuje 10 Dokumentov odoslaných na podpis mesačne (doteraz 10 vyžiadaných podpisov)."
-        pro_price: "V balíku PRO zaplatíte za Dokument odoslaný na podpis najviac raz, bez ohľadu na počet príjemcov a podpisov. Podkladom vyúčtovania je evidencia využitia, ktorú vidíte v nastaveniach organizácie."
+        counting: "Presnejšie sme opísali, kedy sa Dokument odoslaný na podpis započíta."
         test_environment: "Pribudli podmienky bezplatného Testovacieho prostredia na agp.dev.slovensko.digital."
       terms_link: "Všeobecné obchodné podmienky od 1. 1. 2027"
       price_list_link: "Cenník od 1. 1. 2027"
