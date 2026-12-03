@@ -259,6 +259,11 @@ sk:
         delete_confirmation_instruction_html: "Pre potvrdenie napíšte %{phrase}."
         delete_confirmation_mismatch: "Potvrdzovacia fráza sa nezhoduje."
         delete_blocked_by_tenants: "Účet momentálne nemožno zmazať, pretože ste jediným vlastníkom organizácie s ďalšími členmi: %{tenants}."
+    magic_links:
+      show:
+        title: "Prihlásenie do Autogram Portalu"
+        instruction: "Prihlásite sa ako %{email}."
+        action: "Prihlásiť sa"
     confirmations:
       new:
         resend_confirmation_instructions: "Znovu poslať potvrdzovací e-mail"

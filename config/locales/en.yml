@@ -300,6 +300,11 @@ en:
         delete_confirmation_instruction_html: "To confirm, type %{phrase}."
         delete_confirmation_mismatch: "Confirmation phrase does not match."
         delete_blocked_by_tenants: "The account cannot be deleted right now because you are the only owner of an organization with other members: %{tenants}."
+    magic_links:
+      show:
+        title: "Sign in to Autogram Portal"
+        instruction: "You will sign in as %{email}."
+        action: "Sign in"
     confirmations:
       new:
         resend_confirmation_instructions: "Resend confirmation instructions"
