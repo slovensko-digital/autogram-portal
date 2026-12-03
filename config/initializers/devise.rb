@@ -325,8 +325,8 @@ Devise.setup do |config|
   # Devise::Passwordless::Mailer instead of Devise::Mailer
   config.mailer = "DeviseMailer"
 
-  # Which algorithm to use for tokenizing magic links. See README for descriptions
-  config.passwordless_tokenizer = "SignedGlobalIDTokenizer"
+  # Magic links work once (see SingleUseMagicLinkTokenizer).
+  config.passwordless_tokenizer = "::SingleUseMagicLinkTokenizer"
 
   # Time period after a magic login link is sent out that it will be valid for.
   # config.passwordless_login_within = 20.minutes
