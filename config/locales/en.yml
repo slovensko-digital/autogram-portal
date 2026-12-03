@@ -336,7 +336,7 @@ en:
         title: "Sign in to Autogram Portal"
         instruction: "Hello, %{recipient}. You can sign in using the button below."
         action: "Log in to my account"
-        expiry_notice: "The link is valid for %{expiry} minutes. If you did not request to sign in, you can ignore this email."
+        expiry_notice: "The link is valid for %{expiry} minutes and can be used only once. If you did not request to sign in, you can ignore this email."
     shared:
       captcha:
         captcha_link_label: "ALTCHA – protection service website (opens in a new window)"

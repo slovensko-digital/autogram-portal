@@ -295,7 +295,7 @@ sk:
         title: "Prihláste sa do Autogram Portalu"
         instruction: "Dobrý deň, %{recipient}. Prihlásiť sa môžete pomocou tlačidla nižšie."
         action: "Prihlásiť sa do môjho účtu"
-        expiry_notice: "Odkaz je platný %{expiry} minút. Ak ste o prihlásenie nežiadali, tento e-mail môžete ignorovať."
+        expiry_notice: "Odkaz je platný %{expiry} minút a môžete ho použiť iba raz. Ak ste o prihlásenie nežiadali, tento e-mail môžete ignorovať."
     shared:
       captcha:
         captcha_link_label: "ALTCHA – webová stránka služby ochrany (otvorí sa v novom okne)"
