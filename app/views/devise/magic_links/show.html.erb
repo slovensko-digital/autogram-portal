@@ -1,0 +1,20 @@
+<div>
+  <div class="relative isolate overflow-hidden">
+    <div class="mx-auto max-w-7xl px-6 pb-24 pt-10 sm:pb-40 lg:px-8">
+      <div class="mx-auto max-w-md border border-gray-200 rounded-lg px-4 py-5 sm:p-6 bg-white">
+        <div class="mb-8 text-center">
+          <h1 class="text-3xl font-bold text-gray-900 mb-2"><%= t(".title") %></h1>
+          <p class="text-gray-600"><%= t(".instruction", email: @magic_link_user.email) %></p>
+        </div>
+        <%= form_with url: user_magic_link_path, method: :post, scope: :user, data: { turbo: false } do |f| %>
+          <%= f.hidden_field :email, value: @magic_link_user.email %>
+          <%= f.hidden_field :token, value: @token %>
+          <%= f.hidden_field :remember_me, value: @remember_me %>
+          <%= f.submit t(".action"), class: "btn btn-primary w-full" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% content_for :title, t(".title") %>

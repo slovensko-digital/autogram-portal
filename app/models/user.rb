@@ -17,6 +17,7 @@
 #  last_sign_in_ip        :string
 #  locale                 :string           default("sk")
 #  locked_at              :datetime
+#  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
 #  remember_created_at    :datetime
@@ -44,6 +45,11 @@
 #
 class User < ApplicationRecord
   devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :rememberable, :validatable, :lockable
+
+  # Magic links work once: using one changes magic_link_used_at (SingleUseMagicLinkTokenizer).
+  generates_token_for :magic_link, expires_in: passwordless_login_within do
+    magic_link_used_at
+  end
 
   attribute :features, :string, array: true, default: []
   AVAILABLE_FEATURES = %w[admin federation].freeze

@@ -8,6 +8,10 @@ Rails.application.routes.draw do
       unlocks: "users/unlocks",
       omniauth_callbacks: "users/omniauth"
     }
+  # The magic link opens a confirmation page; only its form signs in (Users::MagicLinksController#create).
+  devise_scope :user do
+    post "users/magic_link", to: "users/magic_links#create"
+  end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

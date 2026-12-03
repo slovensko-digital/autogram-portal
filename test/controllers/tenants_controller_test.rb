@@ -143,7 +143,7 @@ class TenantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "magic-link authentication succeeds with inherited verification enabled" do
-    get user_magic_link_path, params: {
+    post user_magic_link_path, params: {
       user: { email: @owner.email, token: @owner.encode_passwordless_token }
     }
 
@@ -160,7 +160,7 @@ class TenantsControllerTest < ActionDispatch::IntegrationTest
     tenants(:two).update!(plan: :pro)
     tenants(:two).memberships.create!(user: @owner)
 
-    get user_magic_link_path, params: {
+    post user_magic_link_path, params: {
       user: { email: @owner.email, token: @owner.encode_passwordless_token }
     }
 

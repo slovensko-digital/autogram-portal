@@ -29,7 +29,7 @@
       I18n.locale => javascript_translations
     }.to_json %>">
 
-    <% if ENV["PLAUSIBLE_SCRIPT_URL"].present? && params[:iframe].blank? %>
+    <% if ENV["PLAUSIBLE_SCRIPT_URL"].present? && params[:iframe].blank? && !@skip_analytics %>
       <%= javascript_include_tag ENV["PLAUSIBLE_SCRIPT_URL"], async: true, nonce: true %>
       <%= javascript_tag nonce: true do %>
         window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
