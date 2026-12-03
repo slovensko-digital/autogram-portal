@@ -10,7 +10,13 @@ class Users::MagicLinksController < Devise::MagicLinksController
     @token = link_params[:token].to_s
     @remember_me = link_params[:remember_me]
     @magic_link_user = resource_class.find_by_token_for(:magic_link, @token)
-    return if @magic_link_user
+    if @magic_link_user
+      # The URL carries a live token and the email: keep it from analytics and from the next page's referrer
+      # (strict-origin, not no-referrer, which would send "Origin: null" and fail the form's CSRF origin check).
+      @skip_analytics = true
+      response.set_header("Referrer-Policy", "strict-origin")
+      return
+    end
 
     redirect_to new_session_path(resource_name), alert: t("devise.failure.magic_link_invalid")
   end

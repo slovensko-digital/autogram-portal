@@ -31,6 +31,22 @@ class MagicLinkSignInTest < ActionDispatch::IntegrationTest
     assert_equal @user, request.env["warden"].user(:user)
   end
 
+  test "the page keeps the link away from analytics and the next page's referrer" do
+    original = ENV["PLAUSIBLE_SCRIPT_URL"]
+    ENV["PLAUSIBLE_SCRIPT_URL"] = "https://analytics.example.com/script.js"
+
+    get new_user_session_path
+    assert_select "script[src=?]", "https://analytics.example.com/script.js"
+
+    get user_magic_link_path(link_params(@user.encode_passwordless_token))
+
+    assert_response :success
+    assert_select "script[src=?]", "https://analytics.example.com/script.js", count: 0
+    assert_equal "strict-origin", response.headers["Referrer-Policy"]
+  ensure
+    ENV["PLAUSIBLE_SCRIPT_URL"] = original
+  end
+
   test "a link signs in only once" do
     token = @user.encode_passwordless_token
 
