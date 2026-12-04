@@ -17,6 +17,19 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the guide explains signing on paper to the signer and the sender" do
+    get docs_path
+
+    assert_select "section#signing h3#allowed-methods", text: I18n.t("docs.index.signing.allowed_methods_title")
+    assert_select "section#signing dt", text: I18n.t("docs.index.signing.allowed_methods.scan.label")
+    assert_select "section#signing #paper-signing h3", text: I18n.t("docs.index.signing.paper_title")
+    assert_select "section#signing #paper-signing ol li", count: 4
+    assert_select "section#signing #paper-signing h4", text: I18n.t("docs.index.signing.paper_review_title")
+    assert_select "section#bundles dt", text: I18n.t("helpers.recipients.status.awaiting_review"), count: 2, message: "a bundle state and a recipient state"
+    assert_select "section#received dt", text: I18n.t("bundles.received.state_awaiting_review")
+    assert_select "section#dashboard li strong", text: I18n.t("docs.index.dashboard.sections.awaiting_review.label")
+  end
+
   private
 
   def with_federation_base_url(value)

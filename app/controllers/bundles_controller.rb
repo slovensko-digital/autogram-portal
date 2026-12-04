@@ -21,7 +21,7 @@ class BundlesController < ApplicationController
   def index
     authorize Bundle
     @sort = params[:sort].presence_in(%w[newest oldest]) || "newest"
-    @state = params[:state].presence_in(%w[awaiting completed declined no_recipients])
+    @state = params[:state].presence_in(%w[awaiting awaiting_review completed declined no_recipients])
 
     order_dir = @sort == "oldest" ? :asc : :desc
     bundles = policy_scope(Bundle)
@@ -44,7 +44,10 @@ class BundlesController < ApplicationController
              .merge(Recipient.active.visible)
              .where(id: awaiting_scope.select(:id))
              .where.not(id: declined_scope.select(:id))
+             .where.not(id: bundles.with_paper_scan_awaiting_review.select(:id))
              .distinct
+    when "awaiting_review"
+      bundles.with_paper_scan_awaiting_review.where.not(id: declined_scope.select(:id))
     when "completed"
       bundles.joins(:recipients)
              .merge(Recipient.active.visible)
@@ -65,7 +68,7 @@ class BundlesController < ApplicationController
   def received
     authorize [ :received, Bundle ], :index?
     @sort = params[:sort].presence_in(%w[newest oldest]) || "newest"
-    @state = params[:state].presence_in(%w[awaiting signed declined superseded])
+    @state = params[:state].presence_in(%w[awaiting awaiting_review signed declined superseded])
 
     order_dir = @sort == "oldest" ? :asc : :desc
     invitation_scope = policy_scope([ :received, FederationRequestInvitation ]).visible_in_received.includes(:portal_instance).order(created_at: order_dir)
@@ -84,6 +87,7 @@ class BundlesController < ApplicationController
     recipient_bundles = policy_scope([ :received, Bundle ]).distinct
 
     awaiting_for_user_scope = recipient_bundles.pending_signature_of(current_user)
+    awaiting_review_for_user_scope = recipient_bundles.awaiting_paper_review_of(current_user)
     declined_for_user_scope = recipient_bundles.declined_by(current_user)
 
     superseded_for_user_scope = recipient_bundles
@@ -100,6 +104,9 @@ class BundlesController < ApplicationController
     when "awaiting"
       recipient_bundles.where(id: awaiting_for_user_scope.select(:id))
                        .where.not(id: declined_for_user_scope.select(:id))
+                       .where.not(id: awaiting_review_for_user_scope.select(:id))
+    when "awaiting_review"
+      recipient_bundles.where(id: awaiting_review_for_user_scope.select(:id))
     when "signed"
       recipient_bundles.where.not(id: awaiting_for_user_scope.select(:id))
                        .where.not(id: declined_for_user_scope.select(:id))
@@ -118,6 +125,7 @@ class BundlesController < ApplicationController
     @own_tenant_ids = current_user.tenant_ids
     @recipients_by_bundle = Recipient.active.visible.where(user: current_user, bundle_id: @bundles.map(&:id))
                                      .index_by(&:bundle_id)
+    @awaiting_review_bundle_ids = awaiting_review_for_user_scope.where(id: @bundles.map(&:id)).pluck(:id).to_set
   end
 
   def show
@@ -196,6 +204,7 @@ class BundlesController < ApplicationController
 
     now = Time.current
     SignerContract.where(id: affected_signer_contract_ids).update_all(declined_at: now, updated_at: now)
+    PaperSignature.open.where(signer_contract_id: affected_signer_contract_ids).find_each(&:cancel!)
 
     SignerContract.where(id: affected_signer_contract_ids).includes(:contract).find_each do |signer_contract|
       bundle.webhook&.fire_recipient_declined(recipient, signer_contract.contract)
@@ -340,7 +349,9 @@ class BundlesController < ApplicationController
       next false unless contract.awaiting_signature?
 
       if @recipient
-        @recipient.pending_contract?(contract)
+        signer_contract = @recipient.signer_contracts.find_by!(contract: contract)
+        # A scan awaiting review is discarded on the signing page before signing another way.
+        signer_contract.awaiting? && !signer_contract.paper_scan_awaiting_review?
       else
         public_signing_available?
       end
