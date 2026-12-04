@@ -7,7 +7,7 @@
 #  error_message      :text
 #  options            :jsonb
 #  signing_started_at :datetime
-#  status             :integer          default(0), not null
+#  status             :integer          default("pending"), not null
 #  type               :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
@@ -279,6 +279,7 @@ class Session < ApplicationRecord
 
   def handle_status_change
     signer_contract.complete_signature!(at: completed_at || Time.current) if signed?
+    ActivityEvent.record_signature!(self) if signed?
     touch(:completed_at) unless pending?
     broadcast_status_change
   end

@@ -19,6 +19,7 @@
 #  last_sign_in_ip        :string
 #  locale                 :string           default("sk")
 #  locked_at              :datetime
+#  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
 #  remember_created_at    :datetime

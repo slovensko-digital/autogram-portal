@@ -17,6 +17,7 @@
 #  last_sign_in_ip        :string
 #  locale                 :string           default("sk")
 #  locked_at              :datetime
+#  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
 #  remember_created_at    :datetime
@@ -86,6 +87,21 @@ class UserTest < ActiveSupport::TestCase
 
   test "user without any consents returns false" do
     assert_not users(:two).accepted_current_policies?
+  end
+
+  test "a policy version set ahead of time is required only once it takes effect" do
+    original = ENV["TERMS_VERSION"]
+    ENV["TERMS_VERSION"] = "2027-01-01T00:00:00Z"
+
+    travel_to Time.utc(2026, 12, 31, 23, 59) do
+      assert users(:one).accepted_current_policies?
+      assert_not users(:two).accepted_current_policies?
+    end
+    travel_to Time.utc(2027, 1, 1) do
+      assert_not users(:one).accepted_current_policies?
+    end
+  ensure
+    ENV["TERMS_VERSION"] = original
   end
 
   test "every qscd offered in onboarding belongs to exactly one group" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_110100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110100) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "activity_events", force: :cascade do |t|
+    t.bigint "byte_size"
+    t.string "channel"
+    t.datetime "created_at", null: false
+    t.integer "documents_count"
+    t.string "kind", null: false
+    t.string "plan", null: false
+    t.string "signing_method"
+    t.bigint "tenant_id"
+    t.index ["kind", "created_at"], name: "index_activity_events_on_kind_and_created_at"
+    t.index ["tenant_id"], name: "index_activity_events_on_tenant_id"
   end
 
   create_table "ades_signature_parameters", force: :cascade do |t|
@@ -496,6 +509,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110100) do
     t.index ["plan"], name: "index_tenants_on_plan"
   end
 
+  create_table "terms_change_notices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "effective_on", null: false
+    t.string "variant", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "effective_on"], name: "index_terms_change_notices_on_user_id_and_effective_on", unique: true
+  end
+
   create_table "usage_records", force: :cascade do |t|
     t.bigint "contract_id"
     t.datetime "created_at", null: false
@@ -551,6 +572,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110100) do
     t.string "unconfirmed_email"
     t.string "unlock_token"
     t.datetime "updated_at", null: false
+    t.datetime "magic_link_used_at"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["last_tenant_id"], name: "index_users_on_last_tenant_id"
@@ -644,6 +666,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_110100) do
   add_foreign_key "signer_contracts", "signers"
   add_foreign_key "signers", "recipients"
   add_foreign_key "signers", "users"
+  add_foreign_key "terms_change_notices", "users", on_delete: :cascade
   add_foreign_key "usage_records", "contracts", on_delete: :nullify
   add_foreign_key "usage_records", "tenants"
   add_foreign_key "user_policy_consents", "users"

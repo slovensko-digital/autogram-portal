@@ -29,6 +29,7 @@ class UserGuideScreenshots < ApplicationSystemTestCase
   VIEWPORT_HEIGHT = 1600
 
   driven_by :selenium, using: :headless_chrome, screen_size: [ WINDOW_WIDTH, VIEWPORT_HEIGHT ] do |options|
+    pin_chrome(options)
     options.add_argument("--hide-scrollbars")
   end
 

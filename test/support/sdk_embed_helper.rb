@@ -119,6 +119,7 @@ module SdkEmbedHelper
     # run, which Chrome only does for frames in the integrator page's process.
     # Cookies and origins stay cross-site.
     base.driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ], options: { name: :headless_chrome_shared_frame_process } do |options|
+      ApplicationSystemTestCase.pin_chrome(options)
       options.add_argument("--disable-site-isolation-trials")
       options.add_argument("--disable-features=IsolateOrigins,site-per-process")
     end

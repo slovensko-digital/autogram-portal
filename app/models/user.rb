@@ -17,6 +17,7 @@
 #  last_sign_in_ip        :string
 #  locale                 :string           default("sk")
 #  locked_at              :datetime
+#  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
 #  remember_created_at    :datetime
@@ -45,6 +46,11 @@
 class User < ApplicationRecord
   devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :rememberable, :validatable, :lockable
 
+  # Magic links work once: using one changes magic_link_used_at (SingleUseMagicLinkTokenizer).
+  generates_token_for :magic_link, expires_in: passwordless_login_within do
+    magic_link_used_at
+  end
+
   attribute :features, :string, array: true, default: []
   AVAILABLE_FEATURES = %w[admin federation].freeze
 
@@ -54,6 +60,7 @@ class User < ApplicationRecord
   has_many :identities, dependent: :destroy
   has_many :signers, dependent: :destroy
   has_many :policy_consents, class_name: "UserPolicyConsent", dependent: :destroy
+  has_many :terms_change_notices, dependent: :delete_all
 
   enum :qscd, {
     none: 0,
@@ -110,9 +117,12 @@ class User < ApplicationRecord
     nil
   end
 
+  # Before a version takes effect (PolicyVersions.in_force?) consent with an earlier one is enough.
   def accepted_current_policies?
     PolicyVersions.current.all? do |policy_type, version|
-      policy_consents.for_policy(policy_type, version).exists?
+      consents = policy_consents.where(policy_type: policy_type)
+      consents = consents.where(policy_version: version) if PolicyVersions.in_force?(version)
+      consents.exists?
     end
   end
 

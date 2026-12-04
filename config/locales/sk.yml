@@ -266,6 +266,11 @@ sk:
         delete_confirmation_instruction_html: "Pre potvrdenie napíšte %{phrase}."
         delete_confirmation_mismatch: "Potvrdzovacia fráza sa nezhoduje."
         delete_blocked_by_tenants: "Účet momentálne nemožno zmazať, pretože ste jediným vlastníkom organizácie s ďalšími členmi: %{tenants}."
+    magic_links:
+      show:
+        title: "Prihlásenie do Autogram Portalu"
+        instruction: "Prihlásite sa ako %{email}."
+        action: "Prihlásiť sa"
     confirmations:
       new:
         resend_confirmation_instructions: "Znovu poslať potvrdzovací e-mail"
@@ -297,7 +302,7 @@ sk:
         title: "Prihláste sa do Autogram Portalu"
         instruction: "Dobrý deň, %{recipient}. Prihlásiť sa môžete pomocou tlačidla nižšie."
         action: "Prihlásiť sa do môjho účtu"
-        expiry_notice: "Odkaz je platný %{expiry} minút. Ak ste o prihlásenie nežiadali, tento e-mail môžete ignorovať."
+        expiry_notice: "Odkaz je platný %{expiry} minút a môžete ho použiť iba raz. Ak ste o prihlásenie nežiadali, tento e-mail môžete ignorovať."
     shared:
       captcha:
         captcha_link_label: "ALTCHA – webová stránka služby ochrany (otvorí sa v novom okne)"
@@ -3051,6 +3056,24 @@ sk:
       message: "Boli ste pridaný do organizácie %{tenant} v Autogram Portali. Získate prístup k jej dokumentom a balíkom na podpis."
       accept: "Prijať pozvánku"
       open_portal: "Otvoriť Autogram Portal"
+
+  terms_change_mailer:
+    notice:
+      subject: "Zmena obchodných podmienok a cenníka Autogram Portalu od 1. 1. 2027"
+      title: "Zmena obchodných podmienok a cenníka od 1. 1. 2027"
+      greeting: "Dobrý deň,"
+      intro: "od 1. januára 2027 platí nové znenie Všeobecných obchodných podmienok a Cenníka služby Autogram Portal. Najdôležitejšie zmeny:"
+      changes:
+        counting: "Presnejšie sme opísali, kedy sa Dokument odoslaný na podpis započíta."
+        test_environment: "Pribudli podmienky bezplatného Testovacieho prostredia na agp.dev.slovensko.digital."
+      terms_link: "Všeobecné obchodné podmienky od 1. 1. 2027"
+      price_list_link: "Cenník od 1. 1. 2027"
+      closing:
+        basic_html: "Po 1. januári vás pri prihlásení požiadame o súhlas s novým znením."
+        pro_html: "Ak so zmenou nesúhlasíte, môžete nám to do 31. decembra 2026 oznámiť na %{email} a zároveň balík PRO vypovedať ku dňu, keď zmena nadobudne účinnosť."
+      reason:
+        basic: "Tento e-mail sme vám poslali, lebo máte účet v Autogram Portali."
+        pro: "Tento e-mail sme vám poslali, lebo ste vlastníkom organizácie s balíkom PRO v Autogram Portali."
 
   tenant_selections:
     show:

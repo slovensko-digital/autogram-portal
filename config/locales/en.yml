@@ -307,6 +307,11 @@ en:
         delete_confirmation_instruction_html: "To confirm, type %{phrase}."
         delete_confirmation_mismatch: "Confirmation phrase does not match."
         delete_blocked_by_tenants: "The account cannot be deleted right now because you are the only owner of an organization with other members: %{tenants}."
+    magic_links:
+      show:
+        title: "Sign in to Autogram Portal"
+        instruction: "You will sign in as %{email}."
+        action: "Sign in"
     confirmations:
       new:
         resend_confirmation_instructions: "Resend confirmation instructions"
@@ -338,7 +343,7 @@ en:
         title: "Sign in to Autogram Portal"
         instruction: "Hello, %{recipient}. You can sign in using the button below."
         action: "Log in to my account"
-        expiry_notice: "The link is valid for %{expiry} minutes. If you did not request to sign in, you can ignore this email."
+        expiry_notice: "The link is valid for %{expiry} minutes and can be used only once. If you did not request to sign in, you can ignore this email."
     shared:
       captcha:
         captcha_link_label: "ALTCHA – protection service website (opens in a new window)"
@@ -3109,6 +3114,24 @@ en:
       message: "You were added to the organization %{tenant} on Autogram Portal. You now have access to its documents and bundles for signing."
       accept: "Accept invitation"
       open_portal: "Open Autogram Portal"
+
+  terms_change_mailer:
+    notice:
+      subject: "Changes to the Autogram Portal terms and price list from 1 January 2027"
+      title: "Changes to the terms and price list from 1 January 2027"
+      greeting: "Hello,"
+      intro: "from 1 January 2027, a new version of the General Terms and Conditions and of the Price List of the Autogram Portal service applies. The most important changes:"
+      changes:
+        counting: "We describe more precisely when a Document sent for signature counts."
+        test_environment: "We added terms for the free Test Environment at agp.dev.slovensko.digital."
+      terms_link: "General Terms and Conditions from 1 January 2027"
+      price_list_link: "Price List from 1 January 2027"
+      closing:
+        basic_html: "After 1 January, we will ask you to accept the new version when you sign in."
+        pro_html: "If you do not agree with the change, you can tell us by 31 December 2026 at %{email} and at the same time terminate the PRO plan as of the day the change takes effect."
+      reason:
+        basic: "We sent you this email because you have an account in Autogram Portal."
+        pro: "We sent you this email because you own an organization with the PRO plan in Autogram Portal."
 
   tenant_selections:
     show:

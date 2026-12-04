@@ -106,6 +106,18 @@ not return the quota; the records are also the billing basis shown to admins on 
 Organizations see their usage in their settings and on the dashboard; integrators can call
 `GET /api/v1/usage`.
 
+### Terms and privacy policy
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TERMS_VERSION` | `1` | Version of the terms users have to accept |
+| `PRIVACY_VERSION` | `1` | Version of the privacy policy users have to accept |
+
+Set them to the `<meta name="version">` of the document on sluzby.slovensko.digital, e.g.
+`2026-12-01T00:00:00Z`. A version that is a time takes effect at that time: until then consent with
+an earlier version is enough, so the variable can be set as soon as the new wording is published and
+users are asked for consent from that time on (`PolicyVersions`). Members of PRO organizations are not asked.
+
 ## Development
 
 ```bash
