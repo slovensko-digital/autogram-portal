@@ -61,8 +61,9 @@ class NotificationMailerTest < ActionMailer::TestCase
 
     assert_equal [ "signer@example.com" ], mail.to
     assert_equal I18n.t("notification_mailer.paper_signature_approved.subject"), mail.subject
-    assert_includes mail.html_part.body.decoded, "schválil(a)"
-    assert_includes mail.text_part.body.decoded, "schválil(a)"
+    sentence = "Odosielateľ #{paper.contract.bundle.sender_display_name} skontroloval váš sken dokumentu #{paper.contract.display_name} a podpis schválil."
+    assert_includes mail.html_part.body.decoded, sentence
+    assert_includes mail.text_part.body.decoded, sentence
   end
 
   test "paper signature returned gives the reason and a link to sign again" do
@@ -75,6 +76,9 @@ class NotificationMailerTest < ActionMailer::TestCase
     assert_includes mail.html_part.body.decoded, "Chýba &lt;b&gt;podpis&lt;/b&gt;"
     assert_includes mail.text_part.body.decoded, "Chýba <b>podpis</b>"
     assert_includes mail.html_part.body.decoded, sign_bundle_url(bundle, recipient: paper.recipient)
+    sentence = "Odosielateľ #{bundle.sender_display_name} vrátil váš sken dokumentu #{paper.contract.display_name}."
+    assert_includes mail.html_part.body.decoded, sentence
+    assert_includes mail.text_part.body.decoded, sentence
   end
 
   test "paper signature mails are in English for an English recipient" do

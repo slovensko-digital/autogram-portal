@@ -2754,12 +2754,12 @@ sk:
       subject: "Váš podpis na papieri bol schválený"
       badge: "Schválené"
       title: "Váš podpis na papieri bol schválený"
-      message: "%{sender} skontroloval(a) váš sken dokumentu %{document} a podpis schválil(a)."
+      message: "Odosielateľ %{sender} skontroloval váš sken dokumentu %{document} a podpis schválil."
     paper_signature_returned:
       subject: "Váš sken bol vrátený"
       badge: "Vrátené"
       title: "Váš sken bol vrátený"
-      message: "%{sender} vrátil(a) váš sken dokumentu %{document}. Dôvod:"
+      message: "Odosielateľ %{sender} vrátil váš sken dokumentu %{document}. Dôvod:"
       again: "Podpíšte dokument znova a nahrajte nový sken."
       open: "Otvoriť podpisovanie"
     signature_no_longer_required:
