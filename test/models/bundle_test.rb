@@ -209,6 +209,27 @@ class BundleTest < ActiveSupport::TestCase
     end
   end
 
+  test "a bundle awaits the recipient's signature while a document is left to sign besides scans awaiting review" do
+    signer = User.create!(email: "papier@example.com", confirmed_at: Time.current)
+    bundle = create_bundle_with_contracts(author: users(:one), count: 2)
+    recipient = bundle.recipients.create!(email: signer.email)
+    first, second = bundle.contracts.order(:id).map { |contract| recipient.signer_contracts.find_by!(contract: contract) }
+    submit_paper_scan(first)
+
+    assert_includes Bundle.awaiting_signature_of(signer), bundle
+    assert_not_includes Bundle.awaiting_paper_review_of(signer), bundle
+
+    submit_paper_scan(second)
+
+    assert_not_includes Bundle.awaiting_signature_of(signer), bundle
+    assert_includes Bundle.awaiting_paper_review_of(signer), bundle
+    assert_includes Bundle.pending_signature_of(signer), bundle, "the bundle is not signed yet"
+
+    recipient.signer_contracts.find_by!(contract: second.contract).update!(declined_at: Time.current)
+
+    assert_not_includes Bundle.awaiting_paper_review_of(signer), bundle, "a declined bundle does not await review"
+  end
+
   private
 
   def create_bundle_with_contract(author:)
@@ -233,6 +254,12 @@ class BundleTest < ActiveSupport::TestCase
     end
 
     Bundle.create!(tenant: author.tenants.sole, contracts: contracts)
+  end
+
+  def submit_paper_scan(signer_contract)
+    paper = PaperSignature.open_for!(signer_contract)
+    paper.add_pages!([ Rack::Test::UploadedFile.new(file_fixture("paper-page.jpg"), "image/jpeg") ])
+    assert paper.submit!
   end
 
   def create_portal_instance

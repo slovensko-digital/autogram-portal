@@ -451,6 +451,7 @@ sk:
       filter_sort: "Zoradiť"
       state_all: "Všetky"
       state_awaiting: "Čaká na môj podpis"
+      state_awaiting_review: "Čaká na kontrolu skenu"
       state_signed: "Podpísané mnou"
       state_declined: "Odmietnuté"
       state_superseded: "Podpis nie je potrebný"
@@ -606,6 +607,7 @@ sk:
       signed_count: "Podpísaných %{signed} z %{total}"
       completed: "Dokončené"
       awaiting_signature: "Čaká na podpis"
+      awaiting_review: "Čaká na kontrolu skenu"
       declined: "Odmietnuté"
       no_recipients: "Nepodpísané"
     sender:
@@ -2416,6 +2418,9 @@ sk:
           awaiting:
             label: "Čaká na môj podpis"
             description: "Ešte ste nepodpísali."
+          awaiting_review:
+            label: "Čaká na kontrolu skenu"
+            description: "Dokument ste podpísali na papieri a nahrali sken. Keď ho odosielateľ schváli, podpis sa započíta. Ak sken vráti, balík znova čaká na váš podpis."
           signed:
             label: "Podpísané mnou"
             description: "Dokumenty balíka ste podpísali."

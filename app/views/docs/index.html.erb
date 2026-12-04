@@ -293,7 +293,7 @@
       <%= docs_screenshot "received", alt: t('.received.screenshot_alt'), caption: t('.received.screenshot_caption') %>
 
       <h3 class="<%= subheading %>"><%= t('.received.states_title') %></h3>
-      <%= render "docs/statuses", items: t('.received.states'), colors: { awaiting: :yellow, signed: :green, declined: :red, superseded: :gray } %>
+      <%= render "docs/statuses", items: t('.received.states'), colors: { awaiting: :yellow, awaiting_review: :blue, signed: :green, declined: :red, superseded: :gray } %>
       <p class="mt-4 text-sm text-gray-600"><%= t('.received.external_description') %></p>
 
       <h3 class="<%= subheading %>"><%= t('.received.sign_title') %></h3>

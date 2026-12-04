@@ -65,7 +65,7 @@ class BundlesController < ApplicationController
   def received
     authorize [ :received, Bundle ], :index?
     @sort = params[:sort].presence_in(%w[newest oldest]) || "newest"
-    @state = params[:state].presence_in(%w[awaiting signed declined superseded])
+    @state = params[:state].presence_in(%w[awaiting awaiting_review signed declined superseded])
 
     order_dir = @sort == "oldest" ? :asc : :desc
     invitation_scope = policy_scope([ :received, FederationRequestInvitation ]).visible_in_received.includes(:portal_instance).order(created_at: order_dir)
@@ -84,6 +84,7 @@ class BundlesController < ApplicationController
     recipient_bundles = policy_scope([ :received, Bundle ]).distinct
 
     awaiting_for_user_scope = recipient_bundles.pending_signature_of(current_user)
+    awaiting_review_for_user_scope = recipient_bundles.awaiting_paper_review_of(current_user)
     declined_for_user_scope = recipient_bundles.declined_by(current_user)
 
     superseded_for_user_scope = recipient_bundles
@@ -100,6 +101,9 @@ class BundlesController < ApplicationController
     when "awaiting"
       recipient_bundles.where(id: awaiting_for_user_scope.select(:id))
                        .where.not(id: declined_for_user_scope.select(:id))
+                       .where.not(id: awaiting_review_for_user_scope.select(:id))
+    when "awaiting_review"
+      recipient_bundles.where(id: awaiting_review_for_user_scope.select(:id))
     when "signed"
       recipient_bundles.where.not(id: awaiting_for_user_scope.select(:id))
                        .where.not(id: declined_for_user_scope.select(:id))
@@ -118,6 +122,7 @@ class BundlesController < ApplicationController
     @own_tenant_ids = current_user.tenant_ids
     @recipients_by_bundle = Recipient.active.visible.where(user: current_user, bundle_id: @bundles.map(&:id))
                                      .index_by(&:bundle_id)
+    @awaiting_review_bundle_ids = awaiting_review_for_user_scope.where(id: @bundles.map(&:id)).pluck(:id).to_set
   end
 
   def show

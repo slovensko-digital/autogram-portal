@@ -518,6 +518,7 @@ en:
       filter_sort: "Sort"
       state_all: "All"
       state_awaiting: "Awaiting my signature"
+      state_awaiting_review: "Awaiting scan review"
       state_signed: "Signed by me"
       state_declined: "Declined"
       state_superseded: "Signature no longer required"
@@ -678,6 +679,7 @@ en:
       signed_count: "Signed %{signed} of %{total}"
       completed: "Completed"
       awaiting_signature: "Awaiting signature"
+      awaiting_review: "Awaiting scan review"
       declined: "Declined"
       no_recipients: "Not sent"
     sender:
@@ -2481,6 +2483,9 @@ en:
           awaiting:
             label: "Awaiting my signature"
             description: "You have not signed yet."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "You signed the document on paper and uploaded a scan. Once the sender approves it, your signature counts. If the sender returns the scan, the bundle awaits your signature again."
           signed:
             label: "Signed by me"
             description: "You signed the bundle's documents."

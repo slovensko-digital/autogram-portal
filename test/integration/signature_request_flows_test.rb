@@ -718,6 +718,42 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a scan awaiting review is no longer awaiting the recipient's signature until it is returned" do
+    signer = confirmed_user("paper@example.com")
+    with_paper_signing_request do |bundle, contract, recipient|
+      assert_equal signer, recipient.user
+      sign_in signer
+      paper = submit_paper_scan(contract, recipient)
+
+      get dashboard_path
+      assert_select "section[aria-labelledby=awaiting-signature-title]" do
+        assert_select "#awaiting-signature-title", text: I18n.t("dashboard.index.awaiting.title")
+        assert_select "a[href*=?]", bundle.uuid, count: 0
+      end
+
+      get received_bundles_path
+      assert_select "a[href=?]", sign_bundle_path(bundle, recipient: recipient.uuid), text: bundle.display_name
+      assert_select "span.rounded-full", text: I18n.t("bundles.received.state_awaiting_review"), count: 2
+      assert_select "span.rounded-full", text: I18n.t("bundles.received.state_awaiting"), count: 0
+
+      { "awaiting" => false, "awaiting_review" => true, "signed" => false }.each do |state, listed|
+        get received_bundles_path(state: state)
+        assert_select "a[href=?]", sign_bundle_path(bundle, recipient: recipient.uuid), { count: listed ? 1 : 0, text: bundle.display_name }, state
+      end
+
+      get sign_bundle_path(bundle, recipient: recipient.uuid)
+      assert_select "span.rounded-full.border", text: I18n.t("bundles.status.awaiting_review")
+      assert_select "span.rounded-full.border", text: I18n.t("bundles.status.awaiting_signature"), count: 0
+
+      paper.return!(@owner, "Chýba podpis na druhej strane.")
+
+      get dashboard_path
+      assert_select "section[aria-labelledby=awaiting-signature-title] a[href=?]", sign_bundle_path(bundle, recipient: recipient.uuid)
+      get received_bundles_path
+      assert_select "span.rounded-full", text: I18n.t("bundles.received.state_awaiting"), count: 2
+    end
+  end
+
   test "the organization is asked to review a scan even with author notifications off and told nothing else" do
     with_paper_signing_request do |bundle, contract, recipient|
       bundle.update!(author_notifications_enabled: false)
