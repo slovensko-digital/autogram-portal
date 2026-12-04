@@ -163,7 +163,7 @@
       <p class="text-sm text-gray-600 mb-4"><%= t('.signing.formats_intro') %></p>
       <%= render "docs/cards", items: t('.signing.formats') %>
 
-      <h3 class="<%= subheading %>"><%= t('.signing.allowed_methods_title') %></h3>
+      <h3 id="allowed-methods" class="<%= subheading %> scroll-mt-8"><%= t('.signing.allowed_methods_title') %></h3>
       <p class="text-sm text-gray-600 mb-4"><%= t('.signing.allowed_methods_intro') %></p>
       <%= render "docs/cards", items: t('.signing.allowed_methods') %>
       <p class="mt-4 text-sm text-gray-600"><%= t('.signing.allowed_methods_note') %></p>
@@ -201,6 +201,18 @@
       <p class="mt-4 text-sm text-gray-600">
         <%= t('.signing.evidence_verification_html', link: link_to(t('.signing.evidence_verification_link'), signature_evidence_verification_path, class: "font-medium text-blue-700 underline hover:text-blue-900")) %>
       </p>
+
+      <div id="paper-signing" class="scroll-mt-8">
+        <h3 class="<%= subheading %>"><%= t('.signing.paper_title') %></h3>
+        <p class="text-sm text-gray-600 mb-4"><%= t('.signing.paper_intro') %></p>
+        <%= render "docs/steps", steps: t('.signing.paper_steps'), color: "bg-green-600" %>
+        <%= docs_screenshot "paper-signing", alt: t('.signing.paper_screenshot_alt'), caption: t('.signing.paper_screenshot_caption') %>
+
+        <h4 class="mt-6 mb-2 text-sm font-semibold text-gray-900"><%= t('.signing.paper_review_title') %></h4>
+        <p class="text-sm text-gray-600"><%= t('.signing.paper_review_description') %></p>
+        <%= docs_screenshot "paper-review", alt: t('.signing.paper_review_screenshot_alt'), caption: t('.signing.paper_review_screenshot_caption') %>
+        <p class="mt-4 text-sm text-gray-600"><%= t('.signing.paper_note') %></p>
+      </div>
 
       <h3 class="<%= subheading %>"><%= t('.signing.qualified_signing_title') %></h3>
       <p class="text-sm text-gray-600 mb-4"><%= t('.signing.qualified_signing_intro') %></p>
@@ -258,7 +270,7 @@
       <%= render "docs/statuses", items: t('.bundles.states'), colors: { awaiting: :yellow, completed: :green, declined: :red, no_recipients: :gray } %>
 
       <h3 class="<%= subheading %>"><%= t('.bundles.recipient_states_title') %></h3>
-      <%= render "docs/statuses", items: t('.bundles.recipient_states'), colors: { pending: :yellow, signed: :green, declined: :red, superseded: :gray, withdrawn: :amber } %>
+      <%= render "docs/statuses", items: t('.bundles.recipient_states'), colors: { pending: :yellow, signed: :green, declined: :red, superseded: :gray, withdrawn: :amber, awaiting_review: :blue } %>
 
       <h3 class="<%= subheading %>"><%= t('.bundles.signing_rules_title') %></h3>
       <%= render "docs/cards", items: t('.bundles.signing_rules') %>

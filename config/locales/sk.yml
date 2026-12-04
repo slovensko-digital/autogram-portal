@@ -1861,6 +1861,10 @@ sk:
               text_html: "Postupujte podľa pokynov vybranej aplikácie."
           eid_hint_html: "Podpisujete občianskym preukazom prvýkrát? Najprv si %{link}."
           eid_hint_link: "vydajte podpisové certifikáty"
+        other_methods:
+          title: "Iné spôsoby podpisu"
+          text: "Okrem kvalifikovaného elektronického podpisu môže odosielateľ pri odoslaní na podpis povoliť aj iné spôsoby. Adresát potom môže podpísať jednorazovým kódom zo SMS alebo e-mailu, alebo na papieri: dokument vytlačí, podpíše perom a nahrá sken alebo fotky strán, ktoré odosielateľ skontroluje."
+          link: "Spôsoby podpisu v používateľskej príručke"
         received:
           title: "Dostali ste dokument na podpis?"
           intro: "Dokument nájdete dvoma spôsobmi:"
@@ -2146,7 +2150,10 @@ sk:
           standalone_qes:
             label: "Podpisuj alebo iné samostatné aplikácie"
             description: "Adresát si stiahne dokument, podpíše ho kvalifikovaným podpisom vo vlastnej aplikácii na počítači a nahrá ho späť. Pre adresátov je táto metóda predvolene vypnutá."
-        allowed_methods_note: "Prevádzkovateľ portálu môže povoliť aj ďalšie metódy, napríklad vizuálnu pečiatku v PDF alebo podpis na papieri (vytlačenie dokumentu, ručný podpis a nahratie skenu)."
+          scan:
+            label: "Podpis na papieri"
+            description: "Adresát dokument vytlačí, podpíše perom a nahrá sken alebo fotky strán. Podpis sa započíta, keď sken skontrolujete a schválite. Ponúka sa iba pri dokumente z jedného PDF súboru."
+        allowed_methods_note: "Prevádzkovateľ portálu môže povoliť aj ďalšie metódy, napríklad vizuálnu pečiatku v PDF."
         methods_title: "Podpisové aplikácie"
         methods:
           autogram_desktop:
@@ -2197,6 +2204,28 @@ sk:
             description: "Do PDF dokumentu v balíku môžete vopred pripraviť miesto pre viditeľný podpis každého adresáta. Postup a obmedzenia sú opísané v časti Balíky, Viditeľné podpisové polia."
         evidence_verification_html: "Údaje k referencii podpisu vytvoreného overeným AdES podpisovaním si môže ktokoľvek overiť na stránke %{link}."
         evidence_verification_link: "Overiť referenciu podpisu"
+        paper_title: "Podpis na papieri"
+        paper_intro: "Ak odosielateľ v Rozšírených nastaveniach povolí podpis na papieri, adresát môže dokument podpísať aj bez občianskeho preukazu a podpisovej aplikácie. Ponúka sa adresátom balíka pri dokumente z jedného PDF súboru, nie pri podpisovaní vloženom do iného webu (SDK)."
+        paper_steps:
+          choose:
+            title: "Vyberte Podpis na papieri"
+            description: "Na stránke podpisu zvoľte spôsob Podpis na papieri a kliknite na Pokračovať."
+          print:
+            title: "Vytlačte a podpíšte dokument"
+            description: "Stiahnite dokument tlačidlom Stiahnuť na tlač, vytlačte ho a podpíšte perom na miestach určených na podpis."
+          upload:
+            title: "Nahrajte sken alebo fotky strán"
+            description: "Nahrajte PDF zo skenera alebo fotky (JPG, PNG, HEIC). Strany môžete odfotiť aj mobilom: naskenujte QR kód a odfotené strany sa na počítači zobrazia samé. Poradie strán môžete zmeniť a nepodarenú stranu odstrániť."
+          submit:
+            title: "Odošlite sken na kontrolu"
+            description: "Kliknite na Odoslať na kontrolu. Kým odosielateľ sken neskontroluje, môžete ho nahradiť iným alebo zahodiť a podpísať dokument elektronicky."
+        paper_screenshot_alt: "Stránka podpisu na papieri s nahratou fotkou podpísanej strany"
+        paper_screenshot_caption: "Podpis na papieri s nahratou stranou pred odoslaním na kontrolu"
+        paper_review_title: "Kontrola skenu"
+        paper_review_description: "O odoslanom skene príde e-mail autorovi balíka, prípadne vlastníkom organizácie, a upozorní naň aj detail balíka. Kontrola zobrazí pôvodný dokument a sken vedľa seba. Portál nevie overiť, či je na skene naozaj podpis, preto strany porovnajte a podpis schváľte alebo sken vráťte s dôvodom. Schválený podpis sa započíta rovnako ako elektronický a balík sa môže dokončiť. Pri vrátení dostane adresát e-mail s dôvodom a môže nahrať nový sken."
+        paper_review_screenshot_alt: "Kontrola podpisu na papieri s pôvodným dokumentom a nahratým skenom vedľa seba"
+        paper_review_screenshot_caption: "Kontrola skenu, po ktorej podpis schválite alebo sken vrátite"
+        paper_note: "Sken patrí k podpisu adresáta a pôvodný dokument sa nemení. Stiahnete ho v zozname adresátov na detaile balíka. Na papieri môže podpísať aj viac adresátov toho istého balíka."
         qualified_signing_title: "Doklady a zariadenia na kvalifikované podpisovanie"
         qualified_signing_intro: "Pred prvým kvalifikovaným podpisom vás portál prevedie krátkou kontrolou:"
         qualified_signing_checks:
@@ -2359,6 +2388,9 @@ sk:
           withdrawn:
             label: "Stiahnuté"
             description: "Odosielateľ požiadavku na podpis stiahol."
+          awaiting_review:
+            label: "Čaká na kontrolu skenu"
+            description: "Adresát podpísal dokument na papieri a nahral sken, ktorý treba skontrolovať."
         signing_rules_title: "Pravidlá podpisovania"
         signing_rules:
           all:
@@ -2395,7 +2427,7 @@ sk:
             description: "Balík bol dokončený bez vášho podpisu, napríklad podľa pravidla Stačí podpis jedného adresáta."
         external_description: "Balíky od organizácií, ktorých nie ste členom, sú označené ako Externý odosielateľ. Pred podpisom skontrolujte, kto vám dokument posiela."
         sign_title: "Podpísanie prijatého balíka"
-        sign_description: "Po otvorení balíka vidíte odosielateľa, jeho poznámku, dokumenty a adresátov, od ktorých sa podpis čaká. Vyberte spôsob podpisu – Elektronické podpisovanie alebo Overené AdES podpisovanie, ak ho odosielateľ povolil – a kliknite na Pokračovať. Ak balík obsahuje viac dokumentov, na počítači ich môžete podpísať naraz."
+        sign_description: "Po otvorení balíka vidíte odosielateľa, jeho poznámku, dokumenty a adresátov, od ktorých sa podpis čaká. Vyberte spôsob podpisu – Elektronické podpisovanie, prípadne Overené AdES podpisovanie alebo Podpis na papieri, ak ich odosielateľ povolil – a kliknite na Pokračovať. Ak balík obsahuje viac dokumentov, na počítači ich môžete podpísať naraz."
         sign_screenshot_caption: "Podpisovanie prijatého balíka"
         sign_screenshot_alt: "Stránka Dostali ste dokument na podpis s odosielateľom, poznámkou od odosielateľa, dokumentom, zoznamom Čaká na podpis od a výberom spôsobu podpisu Elektronické podpisovanie alebo Overené AdES podpisovanie, s tlačidlami Odmietnuť a Pokračovať"
         decline_title: "Odmietnutie podpisu"
@@ -2939,7 +2971,7 @@ sk:
         title: "Portál nevie overiť, či je na skene naozaj podpis"
         message: "Porovnajte nahraté strany s pôvodným dokumentom. Po schválení sa podpis započíta a balík sa môže dokončiť."
       original: "Pôvodný dokument"
-      scan: "Nahraný sken"
+      scan: "Nahratý sken"
       decision:
         title: "Je dokument podpísaný?"
         hint: "Schválením sa podpis započíta. Ak niečo chýba, vráťte sken s dôvodom."

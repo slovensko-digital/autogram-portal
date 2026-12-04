@@ -1926,6 +1926,10 @@ en:
               text_html: "Follow the instructions of the selected application."
           eid_hint_html: "Signing with your ID card for the first time? First %{link}."
           eid_hint_link: "issue the signing certificates"
+        other_methods:
+          title: "Other ways to sign"
+          text: "Besides a qualified electronic signature, the sender can allow other ways to sign when sending a document for signature. The recipient can then sign with a one-time code from an SMS or email, or on paper: they print the document, sign it with a pen and upload a scan or photos of the pages, which the sender reviews."
+          link: "Ways to sign in the user guide"
         received:
           title: "Did you receive a document to sign?"
           intro: "You can find the document in two ways:"
@@ -2211,7 +2215,10 @@ en:
           standalone_qes:
             label: "Podpisuj or other standalone applications"
             description: "The recipient downloads the document, signs it with a qualified signature in their own desktop application and uploads it back. This method is off for recipients by default."
-        allowed_methods_note: "The portal operator may also enable other methods, such as a visual stamp in the PDF or signing on paper (printing the document, signing it by hand and uploading a scan)."
+          scan:
+            label: "Signing on paper"
+            description: "The recipient prints the document, signs it with a pen and uploads a scan or photos of the pages. The signature counts once you review and approve the scan. Offered only for a document made of one PDF file."
+        allowed_methods_note: "The portal operator may also enable other methods, such as a visual stamp in the PDF."
         methods_title: "Signing applications"
         methods:
           autogram_desktop:
@@ -2262,6 +2269,28 @@ en:
             description: "You can prepare a place for each recipient's visible signature in a PDF document of a bundle in advance. The steps and limitations are described under Bundles, Visible signature fields."
         evidence_verification_html: "Anyone can check the data behind the reference of a signature created with Verified AdES signing on the %{link} page."
         evidence_verification_link: "Verify a signature reference"
+        paper_title: "Signing on paper"
+        paper_intro: "When the sender allows signing on paper in the Advanced settings, the recipient can sign the document without an ID card and a signing application. It is offered to bundle recipients for a document made of one PDF file, not when signing is embedded in another website (SDK)."
+        paper_steps:
+          choose:
+            title: "Choose Signing on paper"
+            description: "On the signing page, choose Signing on paper and click Continue."
+          print:
+            title: "Print and sign the document"
+            description: "Download the document with the Download for printing button, print it and sign it with a pen where a signature is expected."
+          upload:
+            title: "Upload a scan or photos of the pages"
+            description: "Upload a PDF from a scanner or photos (JPG, PNG, HEIC). You can also take the photos with your phone: scan the QR code and the photographed pages appear on the computer by themselves. You can reorder the pages and remove a page that did not turn out well."
+          submit:
+            title: "Submit the scan for review"
+            description: "Click Submit for review. Until the sender reviews the scan, you can replace it with another one or discard it and sign the document electronically."
+        paper_screenshot_alt: "Signing on paper page with an uploaded photo of a signed page"
+        paper_screenshot_caption: "Signing on paper with an uploaded page before submitting it for review"
+        paper_review_title: "Reviewing the scan"
+        paper_review_description: "When a scan is submitted, the author of the bundle, or else the owners of the organization, get an email and the bundle detail points it out. The review shows the original document and the scan side by side. The portal cannot verify that the scan really carries a signature, so compare the pages and approve the signature or return the scan with a reason. An approved signature counts just like an electronic one and the bundle can be completed. When you return the scan, the recipient gets an email with the reason and can upload a new scan."
+        paper_review_screenshot_alt: "Review of a paper signature with the original document and the uploaded scan side by side"
+        paper_review_screenshot_caption: "Reviewing the scan, then approving the signature or returning the scan"
+        paper_note: "The scan belongs to the recipient's signature and the original document does not change. You can download it from the list of recipients in the bundle detail. Several recipients of the same bundle can sign on paper."
         qualified_signing_title: "ID cards and devices for qualified signing"
         qualified_signing_intro: "Before your first qualified signature, the portal walks you through a short check:"
         qualified_signing_checks:
@@ -2424,6 +2453,9 @@ en:
           withdrawn:
             label: "Withdrawn"
             description: "The sender withdrew the signature request."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "The recipient signed the document on paper and uploaded a scan that needs to be reviewed."
         signing_rules_title: "Signing rules"
         signing_rules:
           all:
@@ -2460,7 +2492,7 @@ en:
             description: "The bundle was completed without your signature, for example under the Any one recipient is enough rule."
         external_description: "Bundles from organizations you are not a member of are marked External sender. Check who is sending you the document before you sign."
         sign_title: "Signing a received bundle"
-        sign_description: "When you open the bundle, you see the sender, their note, the documents and the recipients whose signature is still awaited. Choose how to sign – Electronic Signing, or Verified AdES signing if the sender allows it – and click Continue. If the bundle contains several documents, you can sign them all at once on a computer."
+        sign_description: "When you open the bundle, you see the sender, their note, the documents and the recipients whose signature is still awaited. Choose how to sign – Electronic Signing, or Verified AdES signing or Signing on paper if the sender allows them – and click Continue. If the bundle contains several documents, you can sign them all at once on a computer."
         sign_screenshot_caption: "Signing a received bundle"
         sign_screenshot_alt: "The You received a document to sign page with the sender, the note from the sender, the document, the Awaiting signature from list and the choice between Electronic Signing and Verified AdES signing, with the Decline and Continue buttons"
         decline_title: "Declining to sign"
