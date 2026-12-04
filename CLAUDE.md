@@ -15,6 +15,7 @@ bin/rails test test/user_guide/screenshots.rb   # retake user guide screenshots 
 bin/rails db:migrate && bundle exec annotaterb models   # re-annotate models/fixtures/tests after schema changes
 ```
 
+- PDF scans of paper signatures are rendered into page pictures with `pdftoppm` (poppler-utils), which the Docker image and CI install; install it locally too (`apt install poppler-utils`, `brew install poppler`).
 - Run the server for other devices with `bin/rails server -b 0.0.0.0`. `bin/dev` exits without a TTY because the tailwind watcher quits; run `bin/rails tailwindcss:watch[always]` separately in that case.
 - Mail in development: `/letter_opener`. Jobs (GoodJob): `/admin/good_job`. In tests GoodJob runs jobs inline.
 - `API_SKIP_AUTH=true` in `.env` skips API JWTs locally (uses `Tenant.second`).

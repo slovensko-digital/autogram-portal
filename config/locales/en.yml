@@ -2967,6 +2967,7 @@ en:
       other: "%{count} pages"
     errors:
       unsupported_file: "Upload a PDF from a scanner or photos in JPG or PNG format."
+      unreadable_pdf: "The PDF could not be opened. Upload a scanner PDF without a password, or photos of the pages."
       too_large: "The scan is larger than the document size limit allows. Upload smaller photos or a scan with a lower resolution."
       too_many_pages: "A scan can have at most %{count} pages."
       file_too_large: "A single file can be at most %{size} MB."
@@ -3014,12 +3015,10 @@ en:
     pages:
       label: "Uploaded pages"
       page: "Page %{number}"
-      pdf: "PDF scan"
       add: "Add a page"
       move_earlier: "Move page %{number} earlier"
       move_later: "Move page %{number} later"
       remove: "Remove page %{number}"
-      remove_pdf: "Remove the scan"
       page_count_mismatch:
         title:
           one: "The document has %{count} page, you uploaded %{actual}"

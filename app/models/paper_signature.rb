@@ -86,10 +86,11 @@ class PaperSignature < ApplicationRecord
     submitted? && signer_contract.awaiting?
   end
 
-  # Adds photos (JPEG, PNG) after the current pages, or one PDF, which replaces all pages; photos
-  # replace an uploaded PDF in turn. The type is read from the content, not from what the browser
-  # declares. At most MAX_PAGES pages of at most MAX_FILE_BYTES each. Returns the new pages; none
-  # when the paper signature is no longer a draft (e.g. the phone uploads after the computer submitted).
+  # Adds photos (JPEG, PNG) after the current pages, or one PDF, whose pages replace all pages as
+  # pictures (PaperScan.render_pages): the scan is built from pictures only. The type is read from the
+  # content, not from what the browser declares. At most MAX_PAGES pages; files of at most
+  # MAX_FILE_BYTES each. Returns the new pages; none when the paper signature is no longer a draft
+  # (e.g. the phone uploads after the computer submitted).
   def add_pages!(files)
     files = Array(files).select { |file| file.respond_to?(:read) }
     raise too_many_pages if files.size > MAX_PAGES
@@ -98,20 +99,19 @@ class PaperSignature < ApplicationRecord
     raise InvalidUpload.new(:unsupported_file) unless acceptable_uploads?(uploads)
 
     pdf_upload = uploads.first if uploads.first[:content_type] == PaperScan::PDF_TYPE
-    pdf_upload[:metadata] = { "page_count" => read_page_count(pdf_upload[:io]) } if pdf_upload
+    uploads = rendered_pages(pdf_upload) if pdf_upload
 
     added = with_lock do
       next [] unless draft?
 
-      if pdf_upload
-        pages.destroy_all
-      else
-        pdf_pages, image_pages = pages.partition(&:pdf?)
-        raise too_many_pages if image_pages.size + uploads.size > MAX_PAGES
+      kept_pages = pdf_upload ? [] : pages.reload.to_a
+      raise too_many_pages if kept_pages.size + uploads.size > MAX_PAGES
 
-        pdf_pages.each(&:destroy!)
-      end
+      # Submitting refuses a scan over the document size limit, so the draft does not grow beyond it.
+      max = PlanLimits.max_document_bytes
+      raise InvalidUpload.new(:too_large) if max && kept_pages.sum { |page| page.file.byte_size } + uploads.sum { |upload| upload[:io].size } > max
 
+      pages.destroy_all if pdf_upload
       position = pages.maximum(:position).to_i
       uploads.map do |upload|
         position += 1
@@ -160,12 +160,11 @@ class PaperSignature < ApplicationRecord
     @expected_page_count = (stored_page_count(document.blob.blob) if document&.is_pdf?)
   end
 
-  # Pages of the scan, of the uploaded PDF or the number of photos; nil when a PDF cannot be read.
+  # Pages of the scan, or of the draft.
   def uploaded_page_count
     return stored_page_count(scan.blob) if scan.attached?
 
-    pdf_page = pages.find(&:pdf?)
-    pdf_page ? stored_page_count(pdf_page.file.blob) : pages.size
+    pages.size
   end
 
   # Builds the scan from the pages and hands it over for review. Returns true when submitted; false
@@ -183,8 +182,7 @@ class PaperSignature < ApplicationRecord
     content = build_scan(snapshot)
     raise InvalidUpload.new(:too_large) if max && content.bytesize > max
 
-    pdf_page = snapshot.find(&:pdf?)
-    page_count = pdf_page ? stored_page_count(pdf_page.file.blob) : snapshot.size
+    page_count = snapshot.size
 
     submitted = with_lock do
       next false unless draft? && pages.ids == snapshot.map(&:id)
@@ -252,23 +250,34 @@ class PaperSignature < ApplicationRecord
   end
 
   # The size comes from the upload's metadata and Marcel reads only the first bytes, so a refused
-  # file is never read whole. A PNG is checked before Prawn inflates it on submit.
+  # file is never read whole. Photos are read by the parser that embeds them on submit.
   def identify_upload(file)
     raise InvalidUpload.new(:file_too_large, size: MAX_FILE_BYTES / 1.megabyte) if file.size > MAX_FILE_BYTES
 
     content_type = Marcel::MimeType.for(file)
     file.rewind
-    problem = PaperScan.png_problem(file) if content_type == "image/png"
+    problem = PaperScan.image_problem(file, content_type) if PaperScan::IMAGE_TYPES.include?(content_type)
     raise InvalidUpload.new(problem) if problem
 
     { io: file, filename: file.original_filename.presence || "page", content_type: content_type }
   end
 
-  # Uploaded files cannot seek, which the PDF reader needs.
-  def read_page_count(file)
-    PaperScan.page_count(file.read)
+  # The pages of an uploaded PDF as uploads of their pictures.
+  def rendered_pages(pdf_upload)
+    pdf = pdf_upload[:io].read
+    page_count = PaperScan.page_count(pdf)
+    raise InvalidUpload.new(:unreadable_pdf) unless page_count&.positive?
+    raise too_many_pages if page_count > MAX_PAGES
+
+    pictures = PaperScan.render_pages(pdf, max_pages: MAX_PAGES)
+    raise InvalidUpload.new(:unreadable_pdf) unless pictures
+
+    basename = File.basename(pdf_upload[:filename].to_s, ".*").presence || "page"
+    pictures.each.with_index(1).map do |picture, number|
+      { io: StringIO.new(picture), filename: "#{basename}-#{number}.jpg", content_type: "image/jpeg" }
+    end
   ensure
-    file.rewind
+    pdf_upload[:io].rewind
   end
 
   # Counted once and kept in the blob's metadata, so pages render without parsing the PDF again.
@@ -300,9 +309,6 @@ class PaperSignature < ApplicationRecord
   end
 
   def build_scan(snapshot)
-    pdf_page = snapshot.find(&:pdf?)
-    return pdf_page.file.download if pdf_page
-
     images = snapshot.map { |page| [ page.file.download, page.file.content_type ] }
     begin
       PaperScan.combine(images)

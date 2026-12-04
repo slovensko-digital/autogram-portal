@@ -2905,6 +2905,7 @@ sk:
       other: "%{count} strán"
     errors:
       unsupported_file: "Nahrajte PDF zo skenera alebo fotky vo formáte JPG alebo PNG."
+      unreadable_pdf: "PDF sa nepodarilo otvoriť. Nahrajte PDF zo skenera bez hesla alebo fotky strán."
       too_large: "Sken je väčší, ako dovoľuje limit veľkosti dokumentu. Nahrajte menšie fotky alebo sken s nižším rozlíšením."
       too_many_pages: "Sken môže mať najviac %{count} strán."
       file_too_large: "Jeden súbor môže mať najviac %{size} MB."
@@ -2953,12 +2954,10 @@ sk:
     pages:
       label: "Nahraté strany"
       page: "Strana %{number}"
-      pdf: "Sken v PDF"
       add: "Pridať stranu"
       move_earlier: "Posunúť stranu %{number} dopredu"
       move_later: "Posunúť stranu %{number} dozadu"
       remove: "Odstrániť stranu %{number}"
-      remove_pdf: "Odstrániť sken"
       page_count_mismatch:
         title:
           one: "Dokument má %{count} stranu, nahrali ste %{actual}"

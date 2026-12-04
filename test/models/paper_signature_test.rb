@@ -124,9 +124,9 @@ class PaperSignatureTest < ActiveSupport::TestCase
   end
 
   test "a scan over the document size limit is not submitted" do
+    paper = PaperSignature.open_for!(signer_contract)
+    paper.add_pages!([ jpeg_upload ])
     with_plan_limits("MAX_DOCUMENT_SIZE_MB" => "0") do
-      paper = PaperSignature.open_for!(signer_contract)
-      paper.add_pages!([ jpeg_upload ])
       error = assert_raises(PaperSignature::InvalidUpload) { paper.submit! }
       assert_equal I18n.t("paper_signatures.errors.too_large"), error.message
       assert paper.reload.draft?
@@ -134,25 +134,48 @@ class PaperSignatureTest < ActiveSupport::TestCase
     end
   end
 
-  test "an uploaded PDF replaces photos and is the scan as it is" do
+  test "an uploaded PDF becomes a picture of each of its pages, which replace the earlier pages" do
     paper = PaperSignature.open_for!(signer_contract)
     paper.add_pages!([ jpeg_upload ])
-    paper.add_pages!([ pdf_upload(pages: 2) ])
-    assert_equal 1, paper.pages.count
+
+    pages = paper.add_pages!([ pdf_upload(pages: 2) ])
+
+    assert_equal [ 1, 2 ], pages.map(&:position)
+    assert_equal [ "image/jpeg" ] * 2, pages.map { |page| page.file.content_type }
+    assert_equal [ "sken-1.jpg", "sken-2.jpg" ], pages.map { |page| page.file.filename.to_s }
+    assert_equal pages, paper.pages.reload.to_a
     assert_equal 2, paper.uploaded_page_count
-
-    paper.submit!
-
-    assert_equal paper.pages.sole.file.download, paper.scan.download
   end
 
-  test "photos replace an uploaded PDF" do
+  test "the scan of an uploaded PDF holds only pictures of its pages" do
+    paper = PaperSignature.open_for!(signer_contract)
+    paper.add_pages!([ Rack::Test::UploadedFile.new(StringIO.new(pdf_with_script), "application/pdf", original_filename: "sken.pdf") ])
+
+    assert paper.submit!
+
+    scan = paper.scan.download
+    assert_equal 1, PaperScan.page_count(scan)
+    assert_includes scan, "/DCTDecode"
+    %w[/JavaScript /OpenAction /EmbeddedFile /Font app.alert].each { |part| assert_not_includes scan, part }
+  end
+
+  test "photos are added after the pages of an uploaded PDF" do
     paper = PaperSignature.open_for!(signer_contract)
     paper.add_pages!([ pdf_upload(pages: 2) ])
     paper.add_pages!([ jpeg_upload ])
 
-    assert paper.pages.sole.image?
-    assert_equal 1, paper.uploaded_page_count
+    assert_equal 3, paper.pages.count
+    assert paper.pages.all?(&:image?)
+    assert_equal 3, paper.uploaded_page_count
+  end
+
+  test "a PDF with more pages than a draft takes is refused" do
+    paper = PaperSignature.open_for!(signer_contract)
+
+    error = assert_raises(PaperSignature::InvalidUpload) { paper.add_pages!([ pdf_upload(pages: PaperSignature::MAX_PAGES + 1) ]) }
+
+    assert_equal I18n.t("paper_signatures.errors.too_many_pages", count: PaperSignature::MAX_PAGES), error.message
+    assert_empty paper.pages
   end
 
   test "pages are counted against the pages of the document" do
@@ -163,7 +186,6 @@ class PaperSignatureTest < ActiveSupport::TestCase
     assert_equal 2, paper.uploaded_page_count
     assert_equal [ 1, 2 ], pages.map(&:position)
     assert pages.all?(&:image?)
-    assert_not pages.first.pdf?
   end
 
   test "the file type comes from the content, not from what the browser declares" do
@@ -189,6 +211,45 @@ class PaperSignatureTest < ActiveSupport::TestCase
     assert_empty paper.pages
   end
 
+  test "a PDF that cannot be read is refused when it is added" do
+    paper = PaperSignature.open_for!(signer_contract)
+
+    error = assert_raises(PaperSignature::InvalidUpload) do
+      paper.add_pages!([ Rack::Test::UploadedFile.new(StringIO.new("%PDF-1.4 <html><script>alert(1)</script></html>"), "application/pdf", original_filename: "sken.pdf") ])
+    end
+
+    assert_equal I18n.t("paper_signatures.errors.unreadable_pdf"), error.message
+    assert_empty paper.pages
+  end
+
+  test "a JPEG is refused when it is added if it is damaged or over 100 megapixels" do
+    paper = PaperSignature.open_for!(signer_contract)
+    damaged = Rack::Test::UploadedFile.new(StringIO.new("\xFF\xD8\xFF\xE0 <html>".b), "image/jpeg", original_filename: "strana.jpg")
+
+    error = assert_raises(PaperSignature::InvalidUpload) { paper.add_pages!([ jpeg_upload, damaged ]) }
+    assert_equal I18n.t("paper_signatures.errors.unsupported_file"), error.message
+
+    error = assert_raises(PaperSignature::InvalidUpload) { paper.add_pages!([ jpeg_with_size(width: 10_001, height: 10_000) ]) }
+    assert_equal I18n.t("paper_signatures.errors.image_too_large"), error.message
+
+    assert_empty paper.pages
+    assert_equal 1, paper.add_pages!([ jpeg_with_size(width: 10_000, height: 10_000) ]).size, "100 megapixels are enough for a page"
+  end
+
+  test "the pages of a draft together stay within the document size limit" do
+    with_plan_limits("MAX_DOCUMENT_SIZE_MB" => "1") do
+      paper = PaperSignature.open_for!(signer_contract)
+      large_jpeg = -> { Rack::Test::UploadedFile.new(file_fixture("paper-page-large.jpg"), "image/jpeg") }
+      paper.add_pages!([ large_jpeg.call ])
+
+      error = assert_raises(PaperSignature::InvalidUpload) { paper.add_pages!([ large_jpeg.call ]) }
+
+      assert_equal I18n.t("paper_signatures.errors.too_large"), error.message
+      assert_equal 1, paper.pages.count
+      assert_equal 1, paper.add_pages!([ pdf_upload(pages: 1) ]).size, "a PDF replaces the photos, so only its own size counts"
+    end
+  end
+
   test "a draft takes a limited number of pages" do
     paper = PaperSignature.open_for!(signer_contract)
     too_many = I18n.t("paper_signatures.errors.too_many_pages", count: PaperSignature::MAX_PAGES)
@@ -203,7 +264,7 @@ class PaperSignatureTest < ActiveSupport::TestCase
     assert_equal PaperSignature::MAX_PAGES, paper.pages.count
 
     paper.add_pages!([ pdf_upload(pages: 2) ])
-    assert_equal 1, paper.pages.count
+    assert_equal 2, paper.pages.count
   end
 
   test "a file over the size limit is refused before it is read" do
@@ -277,9 +338,9 @@ class PaperSignatureTest < ActiveSupport::TestCase
   end
 
   test "pages over the document size limit are refused before the scan is built" do
+    paper = PaperSignature.open_for!(signer_contract)
+    paper.add_pages!(Array.new(2) { Rack::Test::UploadedFile.new(file_fixture("paper-page-large.jpg"), "image/jpeg") })
     with_plan_limits("MAX_DOCUMENT_SIZE_MB" => "1") do
-      paper = PaperSignature.open_for!(signer_contract)
-      paper.add_pages!(Array.new(2) { Rack::Test::UploadedFile.new(file_fixture("paper-page-large.jpg"), "image/jpeg") })
       paper.define_singleton_method(:build_scan) { |_snapshot| raise "the scan was built" }
 
       error = assert_raises(PaperSignature::InvalidUpload) { paper.submit! }
@@ -291,12 +352,6 @@ class PaperSignatureTest < ActiveSupport::TestCase
 
   test "page counts are read once and kept with the files" do
     paper = PaperSignature.open_for!(signer_contract)
-    paper.add_pages!([ pdf_upload(pages: 3) ])
-    page_blob = paper.pages.sole.file.blob
-    assert_equal 3, page_blob.reload.metadata["page_count"], "counted at upload"
-    page_blob.update_columns(metadata: page_blob.metadata.merge("page_count" => 7))
-    assert_equal 7, PaperSignature.find(paper.id).uploaded_page_count, "not parsed again"
-
     original = @bundle.contracts.sole.documents.first.blob.blob
     assert_not original.metadata.key?("page_count")
     assert_equal 2, PaperSignature.find(paper.id).expected_page_count
@@ -483,6 +538,36 @@ class PaperSignatureTest < ActiveSupport::TestCase
 
   def pdf_upload(pages:)
     Rack::Test::UploadedFile.new(StringIO.new(pdf_content(pages: pages)), "application/pdf", original_filename: "sken.pdf")
+  end
+
+  # A one-page PDF that runs a script when it is opened and carries an attached file.
+  def pdf_with_script
+    content = "BT /F1 24 Tf 72 700 Td (Strana 1) Tj ET"
+    objects = [
+      "<< /Type /Catalog /Pages 2 0 R /OpenAction 4 0 R /Names << /EmbeddedFiles << /Names [ (a.txt) 7 0 R ] >> >> >>",
+      "<< /Type /Pages /Kids [ 3 0 R ] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 595 842 ] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>",
+      "<< /S /JavaScript /JS (app.alert\\(1\\)) >>",
+      "<< /Length #{content.bytesize} >>\nstream\n#{content}\nendstream",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      "<< /Type /Filespec /F (a.txt) /EF << /F 8 0 R >> >>",
+      "<< /Type /EmbeddedFile /Length 5 >>\nstream\nahoj!\nendstream"
+    ]
+    pdf = +"%PDF-1.4\n"
+    offsets = objects.each_with_index.map do |object, index|
+      pdf.bytesize.tap { pdf << "#{index + 1} 0 obj\n#{object}\nendobj\n" }
+    end
+    xref = pdf.bytesize
+    pdf << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n" << offsets.map { |offset| format("%010d 00000 n \n", offset) }.join
+    pdf << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R >>\nstartxref\n#{xref}\n%%EOF\n"
+  end
+
+  # The page photo with the dimensions in its frame header changed; the picture data stays as it is.
+  def jpeg_with_size(width:, height:)
+    jpeg = file_fixture("paper-page.jpg").binread
+    frame = jpeg.index("\xFF\xC0".b) || jpeg.index("\xFF\xC2".b)
+    jpeg[frame + 5, 4] = [ height, width ].pack("nn")
+    Rack::Test::UploadedFile.new(StringIO.new(jpeg), "image/jpeg", original_filename: "strana.jpg")
   end
 
   # An RGBA PNG with the given header; its image data inflates to +raw+ (white rows by default).

@@ -16,7 +16,7 @@
 #
 #  fk_rails_...  (paper_signature_id => paper_signatures.id)
 #
-# A photo of one signed page, or a PDF scan of the whole document, collected while its paper
+# A picture of one signed page, a photo or a page of an uploaded PDF, collected while its paper
 # signature is a draft. Submitting combines the pages into the scan of the paper signature.
 class PaperSignaturePage < ApplicationRecord
   belongs_to :paper_signature
@@ -24,9 +24,5 @@ class PaperSignaturePage < ApplicationRecord
 
   def image?
     PaperScan::IMAGE_TYPES.include?(file.content_type)
-  end
-
-  def pdf?
-    file.content_type == PaperScan::PDF_TYPE
   end
 end

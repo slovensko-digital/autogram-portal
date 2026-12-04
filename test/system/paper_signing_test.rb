@@ -88,15 +88,15 @@ class PaperSigningSystemTest < ApplicationSystemTestCase
     assert_not_includes bytes.b, "Exif\x00\x00".b, "the upright copy carries no EXIF orientation"
   end
 
-  test "a PDF scan is uploaded unchanged" do
+  test "a PDF scan shows as a picture of each of its pages" do
     scan = Rails.root.join("tmp/paper-scan-#{SecureRandom.hex(4)}.pdf")
     scan.binwrite(two_page_pdf_content)
     visit contract_paper_signature_path(@contract, recipient: @recipient.uuid)
 
     attach_file "files[]", scan.to_s, make_visible: true
 
-    assert_selector "figure", text: I18n.t("paper_signatures.pages.pdf")
-    assert_equal scan.binread, PaperSignature.sole.pages.sole.file.download
+    assert_selector "figure img", count: 2
+    assert_selector "figure", text: I18n.t("paper_signatures.pages.page", number: 2)
   ensure
     scan&.delete
   end

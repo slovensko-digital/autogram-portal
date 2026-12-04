@@ -103,7 +103,7 @@ as on screen 7.
   page opens, so the QR code works before anything is uploaded.
 - Uploaded photos appear as page thumbnails that can be removed, reordered and added to (screen 3). If the number of
   pages differs from the document's page count, a warning is shown; submitting is still allowed.
-- On submit, photos are combined in order into one PDF; an uploaded PDF is used as is.
+- On submit, photos are combined in order into one PDF; an uploaded PDF is rendered into a picture of each page (`pdftoppm` from poppler-utils, A4 at 150 dpi), so the scan holds only pictures.
 - After submitting: confirmation that the scan awaits review, thumbnails, and "Nahrať iný sken" while it is not yet
   reviewed (screen 4).
 - Phone (screen 5): the QR code opens a page for this one paper signature without signing in. The camera button
