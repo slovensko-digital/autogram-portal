@@ -754,6 +754,34 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the sender sees a bundle with a scan awaiting review as such until the scan is returned" do
+    with_paper_signing_request do |bundle, contract, recipient|
+      paper = submit_paper_scan(contract, recipient)
+      sign_in_with_tenant @owner, @organization
+
+      get bundles_path
+      assert_select "span.rounded-full", text: I18n.t("bundles.status.awaiting_review"), count: 2
+      assert_select "span.rounded-full", text: I18n.t("bundles.status.awaiting_signature"), count: 0
+
+      { "awaiting" => false, "awaiting_review" => true, "completed" => false }.each do |state, listed|
+        get bundles_path(state: state)
+        assert_select "a[href=?]", bundle_path(bundle), { count: listed ? 1 : 0, text: bundle.display_name }, state
+      end
+
+      get bundle_path(bundle)
+      assert_select "h1 ~ span.rounded-full", text: I18n.t("bundles.status.awaiting_review")
+
+      get dashboard_path
+      assert_select "span.rounded-full", text: I18n.t("bundles.status.awaiting_review"), count: 2
+
+      paper.return!(@owner, "Chýba podpis na druhej strane.")
+
+      get bundles_path
+      assert_select "span.rounded-full", text: I18n.t("bundles.status.awaiting_signature"), count: 2
+      assert_select "span.rounded-full", text: I18n.t("bundles.status.awaiting_review"), count: 0
+    end
+  end
+
   test "the organization is asked to review a scan even with author notifications off and told nothing else" do
     with_paper_signing_request do |bundle, contract, recipient|
       bundle.update!(author_notifications_enabled: false)

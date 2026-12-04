@@ -40,6 +40,7 @@ class SignerContract < ApplicationRecord
   scope :superseded,  -> { where.not(superseded_at: nil) }
   # Awaiting signer contracts the signer still has to sign: those with a scan awaiting review wait for the organization.
   scope :to_sign,     -> { awaiting.where.not(id: PaperSignature.submitted.select(:signer_contract_id)) }
+  scope :awaiting_paper_review, -> { awaiting.where(id: PaperSignature.submitted.select(:signer_contract_id)) }
 
   def signed?
     signed_at.present?

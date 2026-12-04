@@ -21,7 +21,7 @@ class BundlesController < ApplicationController
   def index
     authorize Bundle
     @sort = params[:sort].presence_in(%w[newest oldest]) || "newest"
-    @state = params[:state].presence_in(%w[awaiting completed declined no_recipients])
+    @state = params[:state].presence_in(%w[awaiting awaiting_review completed declined no_recipients])
 
     order_dir = @sort == "oldest" ? :asc : :desc
     bundles = policy_scope(Bundle)
@@ -44,7 +44,10 @@ class BundlesController < ApplicationController
              .merge(Recipient.active.visible)
              .where(id: awaiting_scope.select(:id))
              .where.not(id: declined_scope.select(:id))
+             .where.not(id: bundles.with_paper_scan_awaiting_review.select(:id))
              .distinct
+    when "awaiting_review"
+      bundles.with_paper_scan_awaiting_review.where.not(id: declined_scope.select(:id))
     when "completed"
       bundles.joins(:recipients)
              .merge(Recipient.active.visible)

@@ -494,6 +494,7 @@ en:
       filter_sort: "Sort"
       state_all: "All"
       state_awaiting: "Awaiting signature"
+      state_awaiting_review: "Awaiting scan review"
       state_completed: "Completed"
       state_declined: "Declined"
       state_no_recipients: "Not sent"
@@ -2429,6 +2430,9 @@ en:
           awaiting:
             label: "Awaiting signature"
             description: "A recipient has not signed yet."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "A recipient uploaded a scan of the document signed on paper. Review it in the bundle detail and approve or return the signature."
           completed:
             label: "Completed"
             description: "All recipients required by the signing rule have signed."

@@ -26,6 +26,8 @@
               <%= render 'shared/badge', color: 'red', label: t('bundles.status.declined') %>
             <% when :no_recipients %>
               <%= render 'shared/badge', color: 'gray', label: t('bundles.status.no_recipients') %>
+            <% when :awaiting_review %>
+              <%= render 'shared/badge', color: 'blue', label: t('bundles.status.awaiting_review') %>
             <% else %>
               <%= render 'shared/badge', color: 'yellow', label: t('bundles.status.awaiting_signature') %>
             <% end %>

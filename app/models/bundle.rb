@@ -80,6 +80,10 @@ class Bundle < ApplicationRecord
     where(id: unscoped.signer_contracts_of(user).merge(SignerContract.to_sign).select(:id))
       .where.not(id: unscoped.declined_by(user).select(:id))
   }
+  # Bundles with a scan signed on paper that the organization has yet to review.
+  scope :with_paper_scan_awaiting_review, -> {
+    where(id: Contract.where(id: SignerContract.awaiting_paper_review.select(:contract_id)).select(:bundle_id))
+  }
   # Bundles where everything +user+ has left to sign waits for the review of a scan signed on paper.
   scope :awaiting_paper_review_of, ->(user) {
     pending_signature_of(user)
@@ -124,7 +128,12 @@ class Bundle < ApplicationRecord
     return :no_recipients unless active_recipients.exists?
     return :completed if completed?
     return :declined if declined_recipients?
+    return :awaiting_review if paper_scan_awaiting_review?
     :awaiting
+  end
+
+  def paper_scan_awaiting_review?
+    SignerContract.awaiting_paper_review.where(contract_id: contracts.select(:id)).exists?
   end
 
   def awaiting_recipients?(contract: nil)

@@ -267,7 +267,7 @@
       <%= docs_screenshot "signature-fields", alt: t('.bundles.fields_screenshot_alt'), caption: t('.bundles.fields_screenshot_caption') %>
 
       <h3 class="<%= subheading %>"><%= t('.bundles.states_title') %></h3>
-      <%= render "docs/statuses", items: t('.bundles.states'), colors: { awaiting: :yellow, completed: :green, declined: :red, no_recipients: :gray } %>
+      <%= render "docs/statuses", items: t('.bundles.states'), colors: { awaiting: :yellow, awaiting_review: :blue, completed: :green, declined: :red, no_recipients: :gray } %>
 
       <h3 class="<%= subheading %>"><%= t('.bundles.recipient_states_title') %></h3>
       <%= render "docs/statuses", items: t('.bundles.recipient_states'), colors: { pending: :yellow, signed: :green, declined: :red, superseded: :gray, withdrawn: :amber, awaiting_review: :blue } %>

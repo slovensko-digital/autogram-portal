@@ -432,6 +432,7 @@ sk:
       filter_sort: "Zoradiť"
       state_all: "Všetky"
       state_awaiting: "Čaká na podpis"
+      state_awaiting_review: "Čaká na kontrolu skenu"
       state_completed: "Dokončené"
       state_declined: "Odmietnuté"
       state_no_recipients: "Nepodpísané"
@@ -2364,6 +2365,9 @@ sk:
           awaiting:
             label: "Čaká na podpis"
             description: "Niektorý adresát ešte nepodpísal."
+          awaiting_review:
+            label: "Čaká na kontrolu skenu"
+            description: "Adresát nahral sken dokumentu podpísaného na papieri. Skontrolujte ho v detaile balíka a podpis schváľte alebo vráťte."
           completed:
             label: "Dokončené"
             description: "Podpísali všetci adresáti, ktorých vyžaduje pravidlo podpisovania."
