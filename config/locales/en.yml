@@ -1572,6 +1572,10 @@ en:
         title: "Validation archive needs attention"
         content: "%{count} signed contract records need attention before %{date}."
         action: "Open validation archive"
+      awaiting_review:
+        title_with_count: "Awaiting scan review (%{count})"
+        subtitle: "Recipients signed documents on paper. A signature counts once you approve the scan."
+        submitted_html: "Uploaded %{time}"
       awaiting:
         title: "Awaiting my signature"
         title_with_count: "Awaiting my signature (%{count})"
@@ -2100,6 +2104,9 @@ en:
         stats_hint: "Click a count to open the corresponding list."
         sections_title: "What else is on the Home page"
         sections:
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "Scans of documents signed on paper that the organization has not reviewed yet, each with a Review scan button. The section appears only while a scan awaits review."
           quick_actions:
             label: "Quick actions"
             description: "Upload new document, Verify signature and, in organizations with the validation archive, Validation archive."

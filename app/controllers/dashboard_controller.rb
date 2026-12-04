@@ -20,6 +20,7 @@ class DashboardController < ApplicationController
                                                               .expiring
                                                               .count
     load_awaiting_my_signature
+    load_paper_scans_awaiting_review(bundles)
     load_expiring_documents(bundles, contracts)
     @bundles_count = bundles.count
     @contracts_count = contracts.standalone.count
@@ -56,6 +57,19 @@ class DashboardController < ApplicationController
 
     @expiring_contracts_count = contracts.standalone.where(created_at: ...cutoff).count
     @expiring_bundled_contracts_count = contracts.where(bundle_id: bundles.where(created_at: ...cutoff).select(:id)).count
+  end
+
+  # Scans signed on paper in the organization's bundles that a member has yet to review, oldest first.
+  def load_paper_scans_awaiting_review(bundles)
+    scans = PaperSignature.submitted
+                          .joins(signer_contract: :contract)
+                          .merge(SignerContract.awaiting)
+                          .where(contracts: { bundle_id: bundles.select(:id) })
+    @paper_scans_awaiting_review_count = scans.count
+    @paper_scans_awaiting_review = scans.includes(signer_contract: [ { signer: :recipient }, { contract: :bundle } ])
+                                        .order(:submitted_at)
+                                        .limit(AWAITING_LIMIT)
+                                        .to_a
   end
 
   # Bundles and trusted-portal invitations the signed-in user still has to sign, newest first.

@@ -1502,6 +1502,10 @@ sk:
         title: "Archív podpisov vyžaduje pozornosť"
         content: "%{count} záznamov podpísaných dokumentov vyžaduje zásah pred %{date}."
         action: "Otvoriť archív podpisov"
+      awaiting_review:
+        title_with_count: "Čaká na kontrolu skenu (%{count})"
+        subtitle: "Adresáti podpísali dokumenty na papieri. Podpis sa započíta, keď sken schválite."
+        submitted_html: "Nahraté %{time}"
       awaiting:
         title: "Čaká na môj podpis"
         title_with_count: "Čaká na môj podpis (%{count})"
@@ -2035,6 +2039,9 @@ sk:
         stats_hint: "Kliknutím na počet otvoríte príslušný zoznam."
         sections_title: "Čo ešte nájdete na stránke Domov"
         sections:
+          awaiting_review:
+            label: "Čaká na kontrolu skenu"
+            description: "Skeny dokumentov podpísaných na papieri, ktoré organizácia ešte neskontrolovala, s tlačidlom Skontrolovať sken. Sekcia sa zobrazí, len keď nejaký sken čaká na kontrolu."
           quick_actions:
             label: "Rýchle akcie"
             description: "Nahrať nový dokument, Overiť podpis a v organizáciách s archívom podpisov aj Archív podpisov."

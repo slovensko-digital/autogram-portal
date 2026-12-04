@@ -782,6 +782,33 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the dashboard shows the organization the scans awaiting its review" do
+    with_paper_signing_request do |bundle, contract, recipient|
+      sign_in_with_tenant @owner, @organization
+      get dashboard_path
+      assert_select "section[aria-labelledby=awaiting-review-title]", count: 0
+      sign_out @owner
+
+      paper = submit_paper_scan(contract, recipient)
+      foreign_paper = submit_foreign_paper_scan
+
+      sign_in_with_tenant @owner, @organization
+      get dashboard_path
+      assert_select "section[aria-labelledby=awaiting-review-title]" do
+        assert_select "#awaiting-review-title", text: I18n.t("dashboard.index.awaiting_review.title_with_count", count: 1)
+        assert_select "li", count: 1
+        assert_select "li", text: /#{Regexp.escape(bundle.display_name)}.*paper@example\.com/m
+        assert_select "a[href=?]", bundle_paper_signature_path(bundle, paper), text: "#{I18n.t("paper_signatures.review.check")}: paper@example.com"
+        assert_select "a[href*=?]", foreign_paper.contract.bundle.uuid, count: 0
+        assert_select "a[href=?]", bundles_path(state: "awaiting_review")
+      end
+
+      post approve_bundle_paper_signature_path(bundle, paper)
+      get dashboard_path
+      assert_select "section[aria-labelledby=awaiting-review-title]", count: 0
+    end
+  end
+
   test "the organization is asked to review a scan even with author notifications off and told nothing else" do
     with_paper_signing_request do |bundle, contract, recipient|
       bundle.update!(author_notifications_enabled: false)
@@ -1562,6 +1589,23 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
     get contract_paper_signature_path(contract, recipient: recipient.uuid)
     assert_response :success
     css_select("#paper_signature_phone [data-phone-url]").sole["data-phone-url"]
+  end
+
+  # A scan submitted for review in a bundle of another organization.
+  def submit_foreign_paper_scan
+    bundle = Bundle.create!(
+      tenant: Tenant.create!(name: "Iná firma", plan: :pro),
+      contracts_attributes: [ {
+        allowed_methods: [ "qes", "scan" ],
+        signature_parameters_attributes: { level: "BASELINE_B", format: "PAdES" },
+        documents_attributes: [ { blob: ActiveStorage::Blob.create_and_upload!(io: StringIO.new(pdf_content(pages: 1)), filename: "cudzi.pdf", content_type: "application/pdf") } ]
+      } ],
+      recipients_attributes: [ { email: "cudzi@example.com" } ]
+    )
+    paper = PaperSignature.open_for!(bundle.recipients.sole.signer_contracts.sole)
+    paper.add_pages!([ jpeg_upload ])
+    assert paper.submit!
+    paper
   end
 
   # Uploads a photo of the signed page as the recipient (signed out) and submits it for review.

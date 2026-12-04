@@ -27,6 +27,7 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     assert_select "section#signing #paper-signing h4", text: I18n.t("docs.index.signing.paper_review_title")
     assert_select "section#bundles dt", text: I18n.t("helpers.recipients.status.awaiting_review"), count: 2, message: "a bundle state and a recipient state"
     assert_select "section#received dt", text: I18n.t("bundles.received.state_awaiting_review")
+    assert_select "section#dashboard li strong", text: I18n.t("docs.index.dashboard.sections.awaiting_review.label")
   end
 
   private
