@@ -54,11 +54,6 @@ module PaperSignaturesHelper
     contract_paper_signature_url(contract, token: PaperSignatureAccessToken.generate(paper_signature))
   end
 
-  # Members of the sending organization are named only by their name, otherwise by the organization.
-  def paper_signature_reviewer_name(paper_signature)
-    paper_signature.reviewed_by&.name.presence || paper_signature.contract.tenant.sender_display_name
-  end
-
   # The reviewer as the organization's members know them: name or email.
   def paper_signature_approver_name(paper_signature)
     reviewer = paper_signature.reviewed_by

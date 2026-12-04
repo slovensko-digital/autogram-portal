@@ -366,7 +366,8 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
       get sign_bundle_path(bundle, recipient: recipient.uuid)
       assert_includes response.body, "Odosielateľ vrátil váš sken"
       assert_includes response.body, "Chýba podpis na druhej strane."
-      assert_includes response.body, "Vrátil(a) Eva Kontrolná"
+      assert_includes response.body, "Vrátil odosielateľ Firma ABC"
+      assert_not_includes response.body, "Eva Kontrolná", "the signer is not told which member returned the scan"
       assert_select "input[value=paper]"
 
       get contract_paper_signature_path(contract, recipient: recipient.uuid)
@@ -693,7 +694,7 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
 
       get sign_bundle_path(bundle, recipient: recipient.uuid)
       assert_includes response.body, "Chýba podpis na strane 2."
-      assert_includes response.body, "Vrátil(a) Eva Kontrolná"
+      assert_includes response.body, "Vrátil odosielateľ Firma ABC"
     end
   end
 
@@ -712,7 +713,8 @@ class SignatureRequestFlowsTest < ActionDispatch::IntegrationTest
 
       get contract_paper_signature_path(contract, recipient: recipient.uuid)
       assert_select "time[datetime=?]", paper.reload.reviewed_at.iso8601, text: "26. 11. 2026 23:15"
-      assert_includes response.body, "Vrátil(a) Eva Kontrolná"
+      assert_includes response.body, "Vrátil odosielateľ Firma ABC"
+      assert_not_includes response.body, "Eva Kontrolná"
     end
   end
 

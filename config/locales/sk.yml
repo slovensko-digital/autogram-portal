@@ -2962,7 +2962,7 @@ sk:
       message: "Nahraté strany ste ešte neodoslali na kontrolu."
     returned:
       title: "Odosielateľ vrátil váš sken"
-      reviewed_html: "Vrátil(a) %{name} %{time}"
+      reviewed_html: "Vrátil odosielateľ %{name} %{time}"
     review:
       title: "Kontrola podpisu na papieri"
       back: "Späť na balík"
