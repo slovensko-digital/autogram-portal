@@ -2,7 +2,6 @@
 #
 # Limits:
 # - :stored_documents   – contracts (documents) the tenant keeps at once
-# - :storage            – bytes of all document files, signed versions and paper scans (with their pages)
 # - :signature_requests – documents sent for signature in the current calendar month
 # - :timestamps         – timestamps added in the current calendar month
 #

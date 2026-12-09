@@ -26,7 +26,6 @@
       <%# Two equal columns: the submit button sits in a form, so flex-1 alone would not split the row evenly. %>
       <div class="grid grid-cols-2 gap-8 border-t border-gray-200 pt-6">
         <%= link_to t('actions.back'), signing_page_path(@contract, recipient: @recipient), class: "btn btn-secondary" %>
-        <%# Without pages there is nothing to submit; the server refuses it too. %>
         <%= button_to t('paper_signatures.show.submit'),
               submit_contract_paper_signature_path(@contract, **paper_signer_link_params),
               disabled: @paper_signature.pages.none?,

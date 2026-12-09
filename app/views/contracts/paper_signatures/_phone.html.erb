@@ -1,5 +1,4 @@
 <%# locals: (contract:, paper_signature:) %>
-<%# Continuing on a phone: the QR code opens this draft without signing in, for an hour (PaperSignatureAccessToken). Touch devices take the photos themselves. %>
 <% phone_url = paper_signature_phone_url(contract, paper_signature) %>
 <div id="paper_signature_phone" class="rounded-lg border border-gray-200 bg-gray-50 p-4 pointer-coarse:hidden">
   <h3 class="text-sm font-semibold text-gray-900"><%= t('paper_signatures.phone.title') %></h3>

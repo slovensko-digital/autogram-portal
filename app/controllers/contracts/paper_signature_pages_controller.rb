@@ -1,7 +1,4 @@
 module Contracts
-  # Pages of a recipient's paper signature: photos or a PDF scan added to the draft, their order and
-  # their content for the thumbnails. Pages are private, so they are served only here, to the recipient
-  # of the signing link while their paper signature is open, or to its phone link while it is a draft.
   class PaperSignaturePagesController < ApplicationController
     include PaperSignerResolution
 
@@ -10,7 +7,6 @@ module Contracts
     def create
       current_paper_signature(open_draft: true).add_pages!(params[:files])
 
-      # The paper-pages JavaScript uploads in the background; the page changes arrive as a Turbo refresh.
       return head :no_content if request.format.json?
 
       redirect_to paper_signature_page_path, status: :see_other
@@ -26,7 +22,6 @@ module Contracts
       head :not_found
     end
 
-    # Moves the page to params[:position] (1 is the first page).
     def update
       @paper_signature.move_page!(@page, params[:position].to_i)
 

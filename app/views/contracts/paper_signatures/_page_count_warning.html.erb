@@ -1,5 +1,4 @@
 <%# locals: (paper_signature:) %>
-<%# Only once something is uploaded: "nahrali ste 0" would be noise. %>
 <% if paper_signature.pages.any? %>
   <% expected = paper_signature.expected_page_count %>
   <% actual = paper_signature.uploaded_page_count %>

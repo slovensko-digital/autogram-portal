@@ -1,5 +1,4 @@
 <%# locals: (paper_signature:) %>
-<%# The phone link no longer works (410): it expired or its paper signature is no longer a draft. A scan submitted from the phone or meanwhile on the computer is confirmed instead, without the recipient's email. %>
 <% submitted = paper_signature&.submitted? %>
 <% title = submitted ? t('paper_signatures.submitted.title') : t('paper_signatures.link_expired.title') %>
 <% content_for :title, title %>

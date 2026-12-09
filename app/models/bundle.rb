@@ -74,17 +74,13 @@ class Bundle < ApplicationRecord
   scope :declined_by, ->(user) {
     where(id: unscoped.signer_contracts_of(user).merge(SignerContract.declined).select(:id))
   }
-  # What "awaiting my signature" means for the user: something left to sign and nothing declined. Documents
-  # whose scan awaits review are left to the organization.
   scope :awaiting_signature_of, ->(user) {
     where(id: unscoped.signer_contracts_of(user).merge(SignerContract.to_sign).select(:id))
       .where.not(id: unscoped.declined_by(user).select(:id))
   }
-  # Bundles with a scan signed on paper that the organization has yet to review.
   scope :with_paper_scan_awaiting_review, -> {
     where(id: Contract.where(id: SignerContract.awaiting_paper_review.select(:contract_id)).select(:bundle_id))
   }
-  # Bundles where everything +user+ has left to sign waits for the review of a scan signed on paper.
   scope :awaiting_paper_review_of, ->(user) {
     pending_signature_of(user)
       .where.not(id: unscoped.signer_contracts_of(user).merge(SignerContract.to_sign).select(:id))

@@ -1,5 +1,4 @@
 <%# locals: (scans:, count:) %>
-<%# A scan of a document signed on paper counts only after a member of the organization approved it. %>
 <% if count.positive? %>
   <section aria-labelledby="awaiting-review-title" class="mb-8">
     <%= render "dashboard/section_header",

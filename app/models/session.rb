@@ -217,8 +217,6 @@ class Session < ApplicationRecord
     contract.sessions.pending.where.not(id: id).each(&:canceled!)
   end
 
-  # A bundle signer signs once, and only while they are still asked to (not released, declined or
-  # withdrawn); a standalone document can be signed again.
   def ensure_signature_still_required!
     required = contract.bundle.present? ? signer_contract.awaiting? : !signer_contract.superseded?
     raise SignatureNoLongerRequiredError unless required

@@ -1,33 +1,23 @@
 require "open3"
 require "prawn"
 
-# Builds a PDF from photos of signed paper pages and counts PDF pages.
 module PaperScan
   IMAGE_TYPES = %w[image/jpeg image/png].freeze
   PDF_TYPE = "application/pdf".freeze
 
-  # An uploaded PDF reaches the organization only as pictures of its pages, so nothing else of it
-  # (scripts, forms, attachments, links, fonts) does. pdftoppm (poppler-utils) renders it in a child
-  # process without the server's environment, with memory and CPU limits, and with the longest side
-  # of every page at RENDERED_PAGE_SIDE pixels, whatever size the PDF declares: A4 at 150 dpi.
+  # The stored scan contains only pictures, so a PDF upload is rendered into them. A4 at 150 dpi.
   RENDERED_PAGE_SIDE = 1754
   RENDERED_PAGE_QUALITY = 85
   RENDER_MEMORY = 1.gigabyte
   RENDER_CPU_SECONDS = 60
 
-  # A JPEG is embedded as it is, so its pixels are never decoded here, but the reviewer's PDF viewer
-  # decodes them, and a few kilobytes can declare gigapixels.
   MAX_JPEG_PIXELS = 100_000_000
-  # Segments of a JPEG that describe the photo rather than draw it: EXIF and XMP (APP1, with where and
-  # when it was taken), IPTC (APP13) and comments.
+  # EXIF, XMP, IPTC and comments can reveal where and when a photo was taken.
   JPEG_METADATA_MARKERS = [ 0xE1, 0xED, 0xFE ].freeze
   JPEG_START_OF_SCAN = 0xDA
   JPEG_STANDALONE_MARKERS = [ 0x01, *0xD0..0xD8 ].freeze
 
-  # The PDF reader inflates compressed streams whole and has no limits of its own, so counting the
-  # pages of a small crafted PDF can take gigabytes and minutes. It runs in a child process without
-  # the server's environment, with this much memory above what it needs to start (Linux) and this
-  # much CPU time.
+  # pdf-reader inflates streams without limits, so pages are counted in a child process with memory and CPU limits.
   PAGE_COUNT_MEMORY = 512.megabytes
   PAGE_COUNT_CPU_SECONDS = 5
   PAGE_COUNT_SCRIPT = <<~'RUBY'.freeze
@@ -41,15 +31,11 @@ module PaperScan
     print PDF::Reader.new(StringIO.new(pdf)).page_count
   RUBY
 
-  # Prawn embeds a JPEG as it is but inflates the whole image data of a PNG into memory, so a small
-  # PNG can take gigabytes on submit. Photos from the browser arrive downsized as JPEG; a PNG page
-  # needs no more than this.
   MAX_PNG_PIXELS = 12_000_000
   PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b
   PNG_CHANNELS = { 0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4 }.freeze
   READ_SLICE = 64.kilobytes
 
-  # images: Array of [bytes, content_type]; one A4 page per image, fit and centered.
   def self.combine(images)
     pdf = Prawn::Document.new(page_size: "A4", margin: 0, skip_page_creation: true)
     images.each do |bytes, content_type|
@@ -60,7 +46,6 @@ module PaperScan
     pdf.render
   end
 
-  # nil when the PDF cannot be read, also when the reader runs out of memory or time.
   def self.page_count(pdf_bytes)
     output, status = Open3.capture2(
       {}, RbConfig.ruby, "--disable-gems", *pdf_reader_load_path, "-e", PAGE_COUNT_SCRIPT, PAGE_COUNT_MEMORY.to_s,
@@ -71,7 +56,6 @@ module PaperScan
     nil
   end
 
-  # JPEG pictures of the pages of the PDF, in order; nil when it cannot be rendered.
   def self.render_pages(pdf_bytes, max_pages: nil)
     Dir.mktmpdir("paper-scan") do |dir|
       input = File.join(dir, "scan.pdf")
@@ -92,8 +76,6 @@ module PaperScan
     nil
   end
 
-  # Why a photo cannot be a page, as a PaperSignature::InvalidUpload reason, or nil. It is read by the
-  # parser that embeds it on submit, so a damaged photo is refused while the signer is uploading it.
   def self.image_problem(io, content_type)
     problem = png_problem(io) if content_type == "image/png"
     return problem if problem
@@ -107,8 +89,6 @@ module PaperScan
     io.rewind
   end
 
-  # The JPEG without its metadata segments; the picture data stays byte for byte. A JPEG whose
-  # segments cannot be followed is returned as it is, for Prawn to refuse.
   def self.without_jpeg_metadata(bytes)
     kept = bytes.byteslice(0, 2)
     position = 2
@@ -124,11 +104,6 @@ module PaperScan
     bytes
   end
 
-  # Why Prawn must not read the PNG in +io+, as a PaperSignature::InvalidUpload reason, or nil.
-  # Prawn takes the size from any IHDR chunk and inflates all IDAT data at once, so the header must
-  # be the first and only one, within MAX_PNG_PIXELS, and the data must not inflate to more than the
-  # header declares. The data is inflated here in slices and thrown away, so a compressed bomb is
-  # stopped early. A file damaged in other ways is left to Prawn, which refuses it on submit.
   def self.png_problem(io)
     io.rewind
     return :unsupported_file unless io.read(8) == PNG_SIGNATURE
@@ -174,8 +149,6 @@ module PaperScan
     io.rewind
   end
 
-  # Reads +length+ bytes in slices, so a chunk that claims gigabytes costs no memory. Uploaded files
-  # cannot seek.
   def self.read_slices(io, length)
     while length.positive?
       slice = io.read([ length, READ_SLICE ].min)
@@ -187,7 +160,6 @@ module PaperScan
   end
   private_class_method :read_slices
 
-  # -I options for pdf-reader and the gems it needs, so the child process loads them without RubyGems.
   def self.pdf_reader_load_path
     @pdf_reader_load_path ||= begin
       specs = {}

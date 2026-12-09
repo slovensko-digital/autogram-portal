@@ -1,6 +1,3 @@
-# Members of the organization that sent the bundle review the scan of a document a recipient signed
-# on paper: they compare it with the original and approve it, which completes the signature, or return
-# it with a reason. The scan is served only here, never through a blob link.
 class Bundles::PaperSignaturesController < ApplicationController
   before_action :set_bundle
   before_action :set_paper_signature
@@ -24,7 +21,6 @@ class Bundles::PaperSignaturesController < ApplicationController
     redirect_to bundle_paper_signature_path(@bundle, @paper_signature), alert: e.record.errors.full_messages.to_sentence, status: :see_other
   end
 
-  # The scan awaiting review or approved; the signer's discarded or returned scans stay history.
   def scan
     return redirect_no_longer_reviewable unless @paper_signature.submitted? || @paper_signature.approved?
     raise ActiveRecord::RecordNotFound unless @paper_signature.scan.attached?

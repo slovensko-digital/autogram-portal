@@ -1,5 +1,4 @@
 <%# locals: (contract:, recipient:, continue_path:) %>
-<%# A draft continues on the paper signing page; a scan awaiting review is replaced by another one. Discarding either brings back the other signing methods. %>
 <% if continue_path %>
   <%= link_to t('actions.continue'), continue_path, data: { turbo_frame: "_top" }, class: "btn btn-primary" %>
 <% else %>

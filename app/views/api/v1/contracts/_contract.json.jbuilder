@@ -9,7 +9,6 @@ json.signature_parameters do
 end
 json.documents contract.documents, partial: "api/v1/documents/document", as: :document
 unless contract.awaiting_signature?
-  # null for a contract signed only on paper: its scans are under paper_signatures
   if contract.signed_document_attached?
     json.signed_document contract.signed_document, partial: "api/v1/contracts/signed_document", as: :signed_document
   else

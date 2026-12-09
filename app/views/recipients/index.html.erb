@@ -81,7 +81,6 @@
       <ul role="list" class="space-y-3">
         <% recipients.each do |recipient| %>
           <% recipient_paper_signatures = recipient.active? ? paper_signatures_by_recipient_id.fetch(recipient.id, []) : [] %>
-          <%# A recipient who got the link another way and uploaded a scan shows that it awaits review. %>
           <% unsent = recipient.pending? && recipient.notifiable? && recipient_paper_signatures.none?(&:submitted?) %>
           <li class="rounded-lg border border-gray-200 bg-white px-4 py-3.5">
             <div class="flex items-start gap-3">

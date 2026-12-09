@@ -1,7 +1,6 @@
 <div class="w-full">
   <% validation_results = local_assigns[:validation_results] || [ local_assigns[:validation_result] || @validation_result ] %>
   <% visual_signature_stamps = local_assigns[:visual_signature_stamps] || @contract&.latest_visual_signature_stamps || [] %>
-  <%# Approved signatures made on paper; the scan itself is shown only to the sending organization. %>
   <% paper_signatures = local_assigns[:paper_signatures] || @contract&.paper_signatures&.approved&.includes(signer_contract: { signer: :recipient })&.order(:reviewed_at)&.to_a || [] %>
   <% heading_tag = local_assigns[:heading_level].to_i == 2 ? :h2 : :h3 %>
 

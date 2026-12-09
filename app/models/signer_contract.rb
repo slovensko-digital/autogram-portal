@@ -38,7 +38,6 @@ class SignerContract < ApplicationRecord
   scope :declined,    -> { where.not(declined_at: nil) }
   scope :signed,      -> { where.not(signed_at: nil) }
   scope :superseded,  -> { where.not(superseded_at: nil) }
-  # Awaiting signer contracts the signer still has to sign: those with a scan awaiting review wait for the organization.
   scope :to_sign,     -> { awaiting.where.not(id: PaperSignature.submitted.select(:signer_contract_id)) }
   scope :awaiting_paper_review, -> { awaiting.where(id: PaperSignature.submitted.select(:signer_contract_id)) }
 
@@ -58,8 +57,6 @@ class SignerContract < ApplicationRecord
     signed_at.nil? && declined_at.nil? && superseded_at.nil?
   end
 
-  # The signer submitted a scan of the document signed on paper; signing another way waits until
-  # they discard it.
   def paper_scan_awaiting_review?
     paper_signatures.submitted.exists?
   end
@@ -73,12 +70,8 @@ class SignerContract < ApplicationRecord
     signer.user || signer.recipient&.user
   end
 
-  # The one place where a signature becomes complete, whichever way it was made: marks it signed, counts
-  # the signature request and tells the author, except the person who caused the completion.
   def complete_signature!(at: Time.current, except: signing_user)
     update_column(:signed_at, at)
-    # Signed another way, e.g. in a signing app opened before a scan was submitted: the draft or the
-    # scan awaiting review is no longer needed. An approved scan is not open any more.
     paper_signatures.open.find_each(&:cancel!)
     contract.record_signature_request_on_signing!(signing_user)
     contract.notify_signed!(signer: signer, except: except)

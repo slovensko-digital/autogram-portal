@@ -1,12 +1,3 @@
-# Who signs a contract on paper: the contract by its UUID, the active recipient of the signing link
-# (params[:recipient]) within that contract and the recipient's signer contract. Unknown and withdrawn
-# recipients get 404. A recipient whose signature is no longer needed, already made or declined, or
-# who cannot sign this contract on paper (any more) returns to the signing page.
-#
-# The phone link (params[:token], PaperSignatureAccessToken) opens one paper signature and its recipient
-# instead, for its pages and submitting it while it is a draft the recipient can still sign on paper.
-# Otherwise it answers 410 with the link_expired page, never a redirect to the recipient's signing link.
-# A token of another contract gets 404 and discarding the scan with it 403.
 module PaperSignerResolution
   extend ActiveSupport::Concern
 
@@ -49,7 +40,6 @@ module PaperSignerResolution
     end
   end
 
-  # The phone adds pages to its draft and submits it; discarding the scan stays with the signing link.
   def ensure_phone_link_open
     if discarding_paper_signature?
       head :forbidden
@@ -64,7 +54,6 @@ module PaperSignerResolution
     @phone_paper_signature.draft? && @recipient.active? && @signer_contract.awaiting? && paper_signing_available?
   end
 
-  # Requests from the phone carry the token instead of the recipient.
   def phone_link?
     params[:token].present?
   end
@@ -81,32 +70,24 @@ module PaperSignerResolution
     render "bundles/sign_limit_reached", locals: { sender: @contract.tenant.sender_display_name }, status: :forbidden
   end
 
-  # 410 for an expired or invalid phone link and one whose paper signature is no longer a draft; for a
-  # submitted one the page confirms the submission instead (made on the phone or meanwhile on the computer).
   def render_phone_link_expired
     render "contracts/paper_signatures/link_expired", status: :gone, locals: { paper_signature: @phone_paper_signature }
   end
 
-  # Discarding a scan or one of its pages stays possible when paper signing is no longer offered.
   def discarding?
     action_name == "destroy"
   end
 
-  # Discarding the whole draft or scan, not one of its pages.
   def discarding_paper_signature?
     false
   end
 
-  # The paper signature the request works on: the draft of the phone link, otherwise the recipient's
-  # open one, with open_draft: a new draft when none is open.
   def current_paper_signature(open_draft: false)
     return @phone_paper_signature if phone_link?
 
     open_draft ? PaperSignature.open_for!(@signer_contract) : @signer_contract.paper_signatures.open.first
   end
 
-  # What identifies the signer in the links of the paper signing page and its pages. The phone link
-  # keeps its token, and with it its expiry, and never leads to the recipient's signing link.
   def paper_signer_link_params
     phone_link? ? { token: params[:token] } : { recipient: @recipient.uuid }
   end

@@ -1,6 +1,3 @@
-# A signature made on paper: the signer uploads a scan of the signed document and the sending
-# organization approves or returns it. Returned and canceled attempts stay as history, so only
-# one paper signature per signer contract may be open (draft or submitted) at a time.
 class CreatePaperSignatures < ActiveRecord::Migration[8.1]
   def change
     create_table :paper_signatures do |t|

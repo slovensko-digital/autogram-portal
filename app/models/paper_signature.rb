@@ -24,13 +24,7 @@
 #
 #  fk_rails_...  (reviewed_by_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (signer_contract_id => signer_contracts.id)
-#
-# A signature made on paper: the signer prints the document, signs it by hand and uploads photos of
-# the pages or a PDF scan (collected as pages of a draft), then submits them as one PDF scan. A member
-# of the sending organization approves it, which completes the signature, or returns it with a reason.
-# Returned and canceled attempts are kept as history; only one per signer contract is open at a time.
 class PaperSignature < ApplicationRecord
-  # The upload cannot become (part of) a scan; the message tells the signer what to upload instead.
   class InvalidUpload < StandardError
     attr_reader :reason
 
@@ -40,8 +34,6 @@ class PaperSignature < ApplicationRecord
     end
   end
 
-  # The scan is not awaiting review any more, or its signature is no longer needed (signed another
-  # way, superseded, declined or withdrawn).
   class NoLongerReviewable < StandardError; end
 
   OPEN_STATUSES = %w[draft submitted].freeze
@@ -65,7 +57,6 @@ class PaperSignature < ApplicationRecord
 
   scope :open, -> { where(status: OPEN_STATUSES) }
 
-  # The open paper signature of the signer contract, or a new draft.
   def self.open_for!(signer_contract)
     signer_contract.paper_signatures.open.first || transaction(requires_new: true) { signer_contract.paper_signatures.create! }
   rescue ActiveRecord::RecordNotUnique
@@ -80,17 +71,10 @@ class PaperSignature < ApplicationRecord
     OPEN_STATUSES.include?(status)
   end
 
-  # The scan awaits review and the signature is still needed (not signed another way, superseded,
-  # declined or withdrawn).
   def reviewable?
     submitted? && signer_contract.awaiting?
   end
 
-  # Adds photos (JPEG, PNG) after the current pages, or one PDF, whose pages replace all pages as
-  # pictures (PaperScan.render_pages): the scan is built from pictures only. The type is read from the
-  # content, not from what the browser declares. At most MAX_PAGES pages; files of at most
-  # MAX_FILE_BYTES each. Returns the new pages; none when the paper signature is no longer a draft
-  # (e.g. the phone uploads after the computer submitted).
   def add_pages!(files)
     files = Array(files).select { |file| file.respond_to?(:read) }
     raise too_many_pages if files.size > MAX_PAGES
@@ -107,7 +91,6 @@ class PaperSignature < ApplicationRecord
       kept_pages = pdf_upload ? [] : pages.reload.to_a
       raise too_many_pages if kept_pages.size + uploads.size > MAX_PAGES
 
-      # Submitting refuses a scan over the document size limit, so the draft does not grow beyond it.
       max = PlanLimits.max_document_bytes
       raise InvalidUpload.new(:too_large) if max && kept_pages.sum { |page| page.file.byte_size } + uploads.sum { |upload| upload[:io].size } > max
 
@@ -136,7 +119,6 @@ class PaperSignature < ApplicationRecord
     broadcast_refresh_to(self) if removed
   end
 
-  # Moves the page to +position+ (1 is the first page).
   def move_page!(page, position)
     moved = with_lock do
       next false unless draft?
@@ -152,7 +134,6 @@ class PaperSignature < ApplicationRecord
     broadcast_refresh_to(self) if moved
   end
 
-  # Pages of the printed document; nil when they cannot be counted.
   def expected_page_count
     return @expected_page_count if defined?(@expected_page_count)
 
@@ -160,21 +141,16 @@ class PaperSignature < ApplicationRecord
     @expected_page_count = (stored_page_count(document.blob.blob) if document&.is_pdf?)
   end
 
-  # Pages of the scan, or of the draft.
   def uploaded_page_count
     return stored_page_count(scan.blob) if scan.attached?
 
     pages.size
   end
 
-  # Builds the scan from the pages and hands it over for review. Returns true when submitted; false
-  # for a draft without pages, a paper signature that is no longer a draft, or one whose pages changed
-  # while the scan was being built (e.g. from the phone), so the signer sees the current state.
   def submit!
     snapshot = pages.reload.to_a
     return false unless draft? && snapshot.any?
 
-    # A scan is about as large as its pages: pages over the limit are refused before they are read.
     max = PlanLimits.max_document_bytes
     raise InvalidUpload.new(:too_large) if max && snapshot.sum { |page| page.file.byte_size } > max
 
@@ -201,8 +177,6 @@ class PaperSignature < ApplicationRecord
     false # a page was removed while the scan was being built
   end
 
-  # The signer counts as signed from now on; the reviewer gets no mail about it. A signing app the
-  # signer opened before submitting the scan can no longer sign for them.
   def approve!(reviewer)
     transaction do
       lock_for_review!
@@ -216,7 +190,6 @@ class PaperSignature < ApplicationRecord
     Notification::PaperSignatureReviewedJob.perform_later(self)
   end
 
-  # Sends the scan back to the signer, who may upload a new one.
   def return!(reviewer, reason)
     transaction do
       lock_for_review!
@@ -228,8 +201,6 @@ class PaperSignature < ApplicationRecord
     Notification::PaperSignatureReviewedJob.perform_later(self)
   end
 
-  # The signer discarded the scan or their signature is no longer needed. Nothing shows a canceled
-  # scan, so its file goes too; a returned scan keeps it as the record of what was returned.
   def cancel!
     canceled = with_lock do
       next false unless open?
@@ -249,11 +220,10 @@ class PaperSignature < ApplicationRecord
     self.uuid ||= SecureRandom.uuid
   end
 
-  # The size comes from the upload's metadata and Marcel reads only the first bytes, so a refused
-  # file is never read whole. Photos are read by the parser that embeds them on submit.
   def identify_upload(file)
     raise InvalidUpload.new(:file_too_large, size: MAX_FILE_BYTES / 1.megabyte) if file.size > MAX_FILE_BYTES
 
+    # The type is read from the content, not from what the browser declares.
     content_type = Marcel::MimeType.for(file)
     file.rewind
     problem = PaperScan.image_problem(file, content_type) if PaperScan::IMAGE_TYPES.include?(content_type)
@@ -262,7 +232,6 @@ class PaperSignature < ApplicationRecord
     { io: file, filename: file.original_filename.presence || "page", content_type: content_type }
   end
 
-  # The pages of an uploaded PDF as uploads of their pictures.
   def rendered_pages(pdf_upload)
     pdf = pdf_upload[:io].read
     page_count = PaperScan.page_count(pdf)
@@ -280,8 +249,6 @@ class PaperSignature < ApplicationRecord
     pdf_upload[:io].rewind
   end
 
-  # Counted once and kept in the blob's metadata, so pages render without parsing the PDF again.
-  # Scans and uploaded PDFs are counted when they are stored, the printed document on first use.
   def stored_page_count(blob)
     return blob.metadata["page_count"] if blob.metadata.key?("page_count")
 
@@ -294,7 +261,6 @@ class PaperSignature < ApplicationRecord
     InvalidUpload.new(:too_many_pages, count: MAX_PAGES)
   end
 
-  # Photos only, or a single PDF.
   def acceptable_uploads?(uploads)
     types = uploads.map { |upload| upload[:content_type] }
     return false if types.empty?

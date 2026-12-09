@@ -1,4 +1,3 @@
-<%# Screen 5: the phone link from the QR code takes photos of the signed pages into the same draft and can submit it. Downloading, discarding and the other signing methods stay with the signing link. %>
 <% content_for :title, t('paper_signatures.phone_page.title') %>
 
 <%= turbo_stream_from @paper_signature %>
@@ -19,7 +18,6 @@
 
     <%= form_with url: contract_paper_signature_pages_path(@contract, **paper_signer_link_params), multipart: true, class: "space-y-3", data: { controller: "paper-pages", paper_pages_failed_value: t('paper_signatures.steps.upload.failed'), action: "change->paper-pages#pick" } do %>
       <div class="grid gap-3 sm:grid-cols-2">
-        <%# The camera opens right away; the "Pridať stranu" tile points here too. %>
         <label for="paper_signature_files"
                class="flex cursor-pointer flex-col gap-3 rounded-lg border-2 border-dashed border-blue-600 bg-blue-50/40 p-4 hover:bg-blue-50">
           <span class="flex items-center gap-2 text-base font-semibold text-blue-800">
@@ -47,7 +45,6 @@
     <% end %>
 
     <div class="border-t border-gray-200 pt-5">
-      <%# Without pages there is nothing to submit; the server refuses it too. %>
       <%= button_to (uploaded.positive? ? t('paper_signatures.phone_page.submit', count: uploaded) : t('paper_signatures.show.submit')),
             submit_contract_paper_signature_path(@contract, **paper_signer_link_params),
             disabled: @paper_signature.pages.none?,

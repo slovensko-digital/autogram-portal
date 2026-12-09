@@ -4,6 +4,5 @@ class DeletePhysicalSessions < ActiveRecord::Migration[8.1]
   end
 
   def down
-    # irreversible: the deleted sessions cannot be restored
   end
 end

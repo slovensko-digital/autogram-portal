@@ -15,9 +15,6 @@
 # Foreign Keys
 #
 #  fk_rails_...  (paper_signature_id => paper_signatures.id)
-#
-# A picture of one signed page, a photo or a page of an uploaded PDF, collected while its paper
-# signature is a draft. Submitting combines the pages into the scan of the paper signature.
 class PaperSignaturePage < ApplicationRecord
   belongs_to :paper_signature
   has_one_attached :file

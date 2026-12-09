@@ -59,7 +59,6 @@ class DashboardController < ApplicationController
     @expiring_bundled_contracts_count = contracts.where(bundle_id: bundles.where(created_at: ...cutoff).select(:id)).count
   end
 
-  # Scans signed on paper in the organization's bundles that a member has yet to review, oldest first.
   def load_paper_scans_awaiting_review(bundles)
     scans = PaperSignature.submitted
                           .joins(signer_contract: :contract)

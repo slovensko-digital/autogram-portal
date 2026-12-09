@@ -330,7 +330,6 @@ class Contract < ApplicationRecord
     signature_parameters.nil? || signature_parameters.format.present?
   end
 
-  # Signing on paper is for invited local recipients of a single PDF; embedded pages never offer it.
   def paper_signing_available_for?(recipient, embedded: false)
     return false if embedded || recipient.nil?
 
@@ -368,8 +367,6 @@ class Contract < ApplicationRecord
     [ prepared_stamp.stamped_document ]
   end
 
-  # Signed once no recipient is awaiting and the document carries an electronic signature or a
-  # signature made on paper was approved (a scan never becomes the signed document).
   def awaiting_signature?
     bundle&.awaiting_recipients?(contract: self) || (!signed_document_attached? && !paper_signatures.approved.exists?)
   end

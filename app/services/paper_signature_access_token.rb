@@ -1,7 +1,3 @@
-# The phone link of a paper signature (the QR code on the paper signing page): it opens that one paper
-# signature without signing in, so the signer can photograph the signed pages on a phone. It carries only
-# the paper signature and an expiry; PaperSignerResolution accepts it only while the paper signature is a
-# draft of the contract in the URL and only for its pages and submitting.
 class PaperSignatureAccessToken
   PURPOSE = "paper-signature-access".freeze
   DEFAULT_TTL = 1.hour
@@ -16,7 +12,6 @@ class PaperSignatureAccessToken
       )
     end
 
-    # The paper signature of a valid token, nil for an expired, tampered or foreign one.
     def verify(token)
       return unless token.is_a?(String)
 

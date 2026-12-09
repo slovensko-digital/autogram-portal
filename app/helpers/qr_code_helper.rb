@@ -1,7 +1,4 @@
 module QrCodeHelper
-  # An inline SVG QR code of a URL (signing apps, the phone link of a paper signature). It scales with
-  # its container (viewBox) and is hidden from assistive technology; the container describes it.
-  # A lower error correction level (e.g. :m) keeps a long URL readable in a small code on a screen.
   def qr_code_svg(url, level: :h)
     svg = RQRCode::QRCode.new(url, level: level).as_svg(module_size: 4, standalone: true, use_path: true, viewbox: true)
 

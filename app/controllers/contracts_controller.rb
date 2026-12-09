@@ -221,8 +221,6 @@ class ContractsController < ApplicationController
                 alert: e.message
   end
 
-  # A contract signed only on paper has no electronically signed version; its original document is
-  # what was signed.
   def signed_document
     file = @contract.signed_document_attached? ? @contract.signed_document : @contract.documents.first&.blob
     raise ActiveRecord::RecordNotFound unless file&.attached?
@@ -413,7 +411,6 @@ class ContractsController < ApplicationController
       return
     end
 
-    # The signing page shows the scan awaiting review; signing another way needs it discarded first.
     if action_name != "sign" && @signer_contract&.paper_scan_awaiting_review?
       redirect_to helpers.signing_page_path(@contract, recipient: @recipient, iframe: params[:iframe]),
                   notice: t("paper_signatures.notices.awaiting_review")

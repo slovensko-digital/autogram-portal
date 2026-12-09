@@ -2,7 +2,6 @@ class Api::V1::PaperSignaturesController < ApiController
   before_action :set_contract
   after_action :verify_policy_scoped
 
-  # The PDF scan of a submitted or approved paper signature of the token's tenant contract.
   def scan
     paper_signature = @contract.paper_signatures.where(status: %w[submitted approved]).find_by(uuid: params[:uuid])
     return render json: { error: "Paper signature not found" }, status: :not_found unless paper_signature&.scan&.attached?

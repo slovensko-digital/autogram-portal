@@ -23,7 +23,6 @@ class BundlePolicy < ApplicationPolicy
     manage?
   end
 
-  # Approving or returning scans of documents signed on paper, and downloading them.
   def review_paper_signatures?
     manage?
   end

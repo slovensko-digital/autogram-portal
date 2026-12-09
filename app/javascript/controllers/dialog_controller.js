@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Opens a native <dialog> as a modal; Escape or a close button closes it again.
 export default class extends Controller {
   static targets = ["dialog"]
 
