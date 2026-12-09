@@ -12,14 +12,18 @@ class TenantExportJob < ApplicationJob
   def perform(export)
     return unless export.pending? || export.processing?
 
-    export.update!(status: :processing, started_at: export.started_at || Time.current)
-    pack(export)
-    finished_at = Time.current
-    export.update!(status: :ready, finished_at: finished_at, expires_at: finished_at + TenantExport::RETENTION)
+    begin
+      export.update!(status: :processing, started_at: export.started_at || Time.current)
+      pack(export)
+      finished_at = Time.current
+      export.update!(status: :ready, finished_at: finished_at, expires_at: finished_at + TenantExport::RETENTION)
+    rescue StandardError => error
+      Rails.error.report(error)
+      fail_export(export)
+      return
+    end
+
     notify(export, :ready)
-  rescue StandardError => error
-    Rails.error.report(error)
-    fail_export(export)
   end
 
   private
@@ -37,5 +41,7 @@ class TenantExportJob < ApplicationJob
 
   def notify(export, mail)
     TenantExportMailer.with(export: export).public_send(mail).deliver_later if export.requested_by
+  rescue StandardError => error
+    Rails.error.report(error) # the export itself is done, so a mail problem must not undo it
   end
 end

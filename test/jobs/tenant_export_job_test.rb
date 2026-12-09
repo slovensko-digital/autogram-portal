@@ -76,9 +76,39 @@ class TenantExportJobTest < ActiveJob::TestCase
     assert_equal started, @export.reload.started_at
   end
 
-  test "packs one export at a time and resumes after an interrupted worker" do
+  test "keeps a finished export and reports the error when its e-mail cannot be queued" do
+    TenantExportMailer.singleton_class.alias_method(:original_with, :with)
+    TenantExportMailer.singleton_class.define_method(:with) { |**| raise "queue down" }
+
+    assert_error_reported(RuntimeError) { TenantExportJob.perform_now(@export) }
+
+    @export.reload
+    assert @export.ready?
+    assert @export.parts.attached?
+  ensure
+    TenantExportMailer.singleton_class.alias_method(:with, :original_with)
+    TenantExportMailer.singleton_class.remove_method(:original_with)
+  end
+
+  test "allows one export to be packed at a time" do
     rule = TenantExportJob.good_job_concurrency_rules.first
-    assert_equal 1, rule.instance_variable_get(:@perform_limit)
-    assert_includes TenantExportJob.ancestors, GoodJob::ActiveJobExtensions::InterruptErrors
+    assert_equal "tenant_export", rule.label
+    assert_equal 1, rule.perform_limit
+  end
+
+  test "retries after an interrupted worker without failing or purging the export" do
+    adapter = TenantExportJob.queue_adapter
+    TenantExportJob.queue_adapter = :test
+    GoodJob::CurrentThread.execution_interrupted = Time.current
+    assert_no_error_reported { TenantExportJob.perform_now(@export) }
+
+    assert_equal [ TenantExportJob ], TenantExportJob.queue_adapter.enqueued_jobs.map { |job| job[:job] }
+
+    @export.reload
+    assert @export.pending?
+    assert_not @export.failed?
+  ensure
+    GoodJob::CurrentThread.execution_interrupted = nil
+    TenantExportJob.queue_adapter = adapter
   end
 end
