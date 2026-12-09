@@ -2476,6 +2476,9 @@ sk:
           members:
             label: "Členovia"
             description: "Vlastník pozve člena zadaním e-mailu a roly (Člen alebo Vlastník) a môže členov odstrániť. Pozvaný dostane e-mail, a ak ešte nemá účet, vytvorí sa mu. Plán Basic umožňuje iba jedného používateľa."
+          export:
+            label: "Export dokumentov"
+            description: "Vlastník organizácie s plánom PRO (alebo počas odkladnej lehoty po skončení plánu PRO) môže pripraviť export všetkých dokumentov organizácie: originálov, všetkých podpísaných verzií, dôkazov o podpisoch a prehľadu prehlad.csv, kto čo a kedy podpísal. Export sa pripravuje na pozadí ako ZIP súbory po približne 500 MB a vlastník, ktorý ho vyžiadal, dostane e-mail. Časti si môžete stiahnuť v nastaveniach organizácie 2 dni, potom sa odstránia. Nový export nahradí predchádzajúci."
           leave:
             label: "Opustiť organizáciu"
             description: "Ak ste členom viacerých organizácií, organizáciu môžete opustiť. Posledný vlastník ju opustiť nemôže."
@@ -2940,7 +2943,7 @@ sk:
         other: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} častí."
       request: "Pripraviť export"
       replace_confirm: "Nový export odstráni súbory tohto exportu. Pokračovať?"
-      in_progress: "Export sa pripravuje. Keď bude hotový, pošleme vám e-mail."
+      in_progress: "Export sa pripravuje. Keď bude hotový, pošleme e-mail tomu, kto ho vyžiadal."
       failed: "Export sa nepodaril. Skúste to znova."
       finished_at: "Pripravený %{time}"
       available_until: "Na stiahnutie do %{time}"
