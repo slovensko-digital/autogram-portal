@@ -18,6 +18,10 @@ class Signing::SigningBundleAccessPolicy < ApplicationPolicy
     accept?
   end
 
+  def paper_sign?
+    web_context? && bound_recipient?
+  end
+
   private
 
   def web_context?

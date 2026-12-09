@@ -23,6 +23,10 @@ class BundlePolicy < ApplicationPolicy
     manage?
   end
 
+  def review_paper_signatures?
+    manage?
+  end
+
   class Scope < TenantScope
   end
 end

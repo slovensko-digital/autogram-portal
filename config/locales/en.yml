@@ -128,6 +128,8 @@ en:
         role: "Role"
       user:
         agree_to_policies: "Terms and Privacy Policy"
+      paper_signature:
+        return_reason: "Return reason"
     errors:
       models:
         visual_stamp:
@@ -176,6 +178,10 @@ en:
           attributes:
             base:
               signature_request_limit: "%{sender} has used up its monthly limit of documents sent for signature."
+        paper_signature:
+          attributes:
+            return_reason:
+              blank: "can't be blank"
 
   errors:
     archivation_disabled: "Document archivation feature is currently disabled for your organization. Please contact the administrator."
@@ -249,6 +255,7 @@ en:
         declined: "Declined"
         superseded: "Signature no longer required"
         withdrawn: "Withdrawn"
+        awaiting_review: "Awaiting scan review"
     application:
       signature_levels:
         pades: "PAdES"
@@ -487,6 +494,7 @@ en:
       filter_sort: "Sort"
       state_all: "All"
       state_awaiting: "Awaiting signature"
+      state_awaiting_review: "Awaiting scan review"
       state_completed: "Completed"
       state_declined: "Declined"
       state_no_recipients: "Not sent"
@@ -511,6 +519,7 @@ en:
       filter_sort: "Sort"
       state_all: "All"
       state_awaiting: "Awaiting my signature"
+      state_awaiting_review: "Awaiting scan review"
       state_signed: "Signed by me"
       state_declined: "Declined"
       state_superseded: "Signature no longer required"
@@ -671,6 +680,7 @@ en:
       signed_count: "Signed %{signed} of %{total}"
       completed: "Completed"
       awaiting_signature: "Awaiting signature"
+      awaiting_review: "Awaiting scan review"
       declined: "Declined"
       no_recipients: "Not sent"
     sender:
@@ -1356,7 +1366,6 @@ en:
         verify_reference_link: "Verify this reference"
     onboarding:
       electronic_title: "Electronic Signing Setup"
-      physical_title: "Physical Signing Setup"
       subtitle: "Complete these steps to prepare for signing"
       qscd_check:
         title: "What will you sign with?"
@@ -1443,40 +1452,21 @@ en:
           description: "Your Czech ID card does not support qualified electronic signatures. You need an ID card issued since 1.7.2018 with a qualified certificate loaded, or another qualified smart card or USB token."
           warning_title: "This ID card cannot be used for qualified signing"
           warning_description: "A qualified certificate cannot be loaded onto ID cards issued before 1.7.2018. Request a new ID card or use another qualified smart card or USB token."
-      physical_instructions:
-        title: "Physical Signing Instructions"
-        description: "To sign this document physically, please follow these steps:"
-        step1: "Download and print the document"
-        step2: "Sign it with your handwritten signature"
-        step3: "Scan the signed document or keep the original"
-        step4: "Send it via post office to the sender"
-        note: "After you send the signed document, please let us know by clicking the button below."
-        continue: "Continue to physical signing"
     signing_method_choice:
       title: "How would you like to sign this document?"
       electronic_label: "Electronic Signing"
       electronic_description: "Sign digitally using your eID card and a signing application"
       ades_label: "Verified AdES signing"
       ades_description: "Verify your mobile number with an SMS code and let the portal create an evidence-backed electronic signature"
-      physical_label: "Physical Signing"
-      physical_description: "Print, sign by hand, and send via post office"
       visual_label: "Visual stamp"
       visual_description: "Add a visual stamp to the PDF without creating a qualified electronic signature"
       qes_visual_stamp_button: "Add visual stamp first"
       qes_visual_stamp_description: "Signing with QES/PAdES can include an optional visual stamp before the qualified signature is created."
       signature_field_appearance_button: "Add visible signature appearance"
       signature_field_appearance_description: "A visible signature field is prepared for you in this PDF. Add your text or image appearance before continuing to electronic signing."
+      paper_label: "Signing on paper"
+      paper_description: "Print the document, sign it with a pen and upload a scan or photos"
       continue: "Continue"
-    physical_signing:
-      title: "Physical Signing"
-      subtitle: "Submit information about your physically signed document"
-      form_title: "Have you sent the signed document?"
-      form_description: "Please let us know when you sent the physically signed document via post office."
-      date_label: "Date sent via post office"
-      date_helper: "Select the date when you sent the document"
-      confirmation_message: "After submitting, you will receive a confirmation. The document sender will be notified about your physical signature."
-      back: "Back"
-      submit: "Submit Physical Signing"
     visual_signing:
       invalid_document: "A visual stamp can only be added to a PDF document."
       draw_canvas_label: "Signature drawing area"
@@ -1514,7 +1504,7 @@ en:
       qes: Qualified electronic signature
       standalone_qes: Download the document, sign it with a qualified signature in your own desktop application (e.g. Podpisuj) and upload the signed document back
       ades: Simple electronic signature
-      scan: Print, sign by hand, and scan
+      scan: The signer prints the document, signs it with a pen and uploads a scan or photos. You then review the signature.
       visual: Add a visual stamp to the PDF
       notary-post: Document signed at a notary and original sent via post office
       notary-conversion: Document signed at a notary and then scanned and converted to qualified electronic signature by the notary
@@ -1522,7 +1512,7 @@ en:
         qes: Qualified electronic signature
         standalone_qes: Podpisuj or other standalone applications
         ades: Simple electronic signature with second factor verification via SMS or email
-        scan: Print, sign by hand, and scan
+        scan: Signing on paper
         visual: Visual stamp
         notary-post: Notary signature with postal delivery
         notary-conversion: Notary signature with conversion to QES
@@ -1582,6 +1572,10 @@ en:
         title: "Validation archive needs attention"
         content: "%{count} signed contract records need attention before %{date}."
         action: "Open validation archive"
+      awaiting_review:
+        title_with_count: "Awaiting scan review (%{count})"
+        subtitle: "Recipients signed documents on paper. A signature counts once you approve the scan."
+        submitted_html: "Uploaded %{time}"
       awaiting:
         title: "Awaiting my signature"
         title_with_count: "Awaiting my signature (%{count})"
@@ -1939,6 +1933,10 @@ en:
               text_html: "Follow the instructions of the selected application."
           eid_hint_html: "Signing with your ID card for the first time? First %{link}."
           eid_hint_link: "issue the signing certificates"
+        other_methods:
+          title: "Other ways to sign"
+          text: "Besides a qualified electronic signature, the sender can allow other ways to sign when sending a document for signature. The recipient can then sign with a one-time code from an SMS or email, or on paper: they print the document, sign it with a pen and upload a scan or photos of the pages, which the sender reviews."
+          link: "Ways to sign in the user guide"
         received:
           title: "Did you receive a document to sign?"
           intro: "You can find the document in two ways:"
@@ -2106,6 +2104,9 @@ en:
         stats_hint: "Click a count to open the corresponding list."
         sections_title: "What else is on the Home page"
         sections:
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "Scans of documents signed on paper that the organization has not reviewed yet, each with a Review scan button. The section appears only while a scan awaits review."
           quick_actions:
             label: "Quick actions"
             description: "Upload new document, Verify signature and, in organizations with the validation archive, Validation archive."
@@ -2224,7 +2225,10 @@ en:
           standalone_qes:
             label: "Podpisuj or other standalone applications"
             description: "The recipient downloads the document, signs it with a qualified signature in their own desktop application and uploads it back. This method is off for recipients by default."
-        allowed_methods_note: "The portal operator may also enable other methods, such as a visual stamp in the PDF or a scan of a document signed by hand."
+          scan:
+            label: "Signing on paper"
+            description: "The recipient prints the document, signs it with a pen and uploads a scan or photos of the pages. The signature counts once you review and approve the scan. Offered only for a document made of one PDF file."
+        allowed_methods_note: "The portal operator may also enable other methods, such as a visual stamp in the PDF."
         methods_title: "Signing applications"
         methods:
           autogram_desktop:
@@ -2275,6 +2279,28 @@ en:
             description: "You can prepare a place for each recipient's visible signature in a PDF document of a bundle in advance. The steps and limitations are described under Bundles, Visible signature fields."
         evidence_verification_html: "Anyone can check the data behind the reference of a signature created with Verified AdES signing on the %{link} page."
         evidence_verification_link: "Verify a signature reference"
+        paper_title: "Signing on paper"
+        paper_intro: "When the sender allows signing on paper in the Advanced settings, the recipient can sign the document without an ID card and a signing application. It is offered to bundle recipients for a document made of one PDF file, not when signing is embedded in another website (SDK)."
+        paper_steps:
+          choose:
+            title: "Choose Signing on paper"
+            description: "On the signing page, choose Signing on paper and click Continue."
+          print:
+            title: "Print and sign the document"
+            description: "Download the document with the Download for printing button, print it and sign it with a pen where a signature is expected."
+          upload:
+            title: "Upload a scan or photos of the pages"
+            description: "Upload a PDF from a scanner or photos (JPG, PNG, HEIC). You can also take the photos with your phone: scan the QR code and the photographed pages appear on the computer by themselves. You can reorder the pages and remove a page that did not turn out well."
+          submit:
+            title: "Submit the scan for review"
+            description: "Click Submit for review. Until the sender reviews the scan, you can replace it with another one or discard it and sign the document electronically."
+        paper_screenshot_alt: "Signing on paper page with an uploaded photo of a signed page"
+        paper_screenshot_caption: "Signing on paper with an uploaded page before submitting it for review"
+        paper_review_title: "Reviewing the scan"
+        paper_review_description: "When a scan is submitted, the author of the bundle, or else the owners of the organization, get an email and the bundle detail points it out. The review shows the original document and the scan side by side. The portal cannot verify that the scan really carries a signature, so compare the pages and approve the signature or return the scan with a reason. An approved signature counts just like an electronic one and the bundle can be completed. When you return the scan, the recipient gets an email with the reason and can upload a new scan."
+        paper_review_screenshot_alt: "Review of a paper signature with the original document and the uploaded scan side by side"
+        paper_review_screenshot_caption: "Reviewing the scan, then approving the signature or returning the scan"
+        paper_note: "The scan belongs to the recipient's signature and the original document does not change. You can download it from the list of recipients in the bundle detail. Several recipients of the same bundle can sign on paper."
         qualified_signing_title: "ID cards and devices for qualified signing"
         qualified_signing_intro: "Before your first qualified signature, the portal walks you through a short check:"
         qualified_signing_checks:
@@ -2411,6 +2437,9 @@ en:
           awaiting:
             label: "Awaiting signature"
             description: "A recipient has not signed yet."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "A recipient uploaded a scan of the document signed on paper. Review it in the bundle detail and approve or return the signature."
           completed:
             label: "Completed"
             description: "All recipients required by the signing rule have signed."
@@ -2437,6 +2466,9 @@ en:
           withdrawn:
             label: "Withdrawn"
             description: "The sender withdrew the signature request."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "The recipient signed the document on paper and uploaded a scan that needs to be reviewed."
         signing_rules_title: "Signing rules"
         signing_rules:
           all:
@@ -2462,6 +2494,9 @@ en:
           awaiting:
             label: "Awaiting my signature"
             description: "You have not signed yet."
+          awaiting_review:
+            label: "Awaiting scan review"
+            description: "You signed the document on paper and uploaded a scan. Once the sender approves it, your signature counts. If the sender returns the scan, the bundle awaits your signature again."
           signed:
             label: "Signed by me"
             description: "You signed the bundle's documents."
@@ -2473,7 +2508,7 @@ en:
             description: "The bundle was completed without your signature, for example under the Any one recipient is enough rule."
         external_description: "Bundles from organizations you are not a member of are marked External sender. Check who is sending you the document before you sign."
         sign_title: "Signing a received bundle"
-        sign_description: "When you open the bundle, you see the sender, their note, the documents and the recipients whose signature is still awaited. Choose how to sign – Electronic Signing, or Verified AdES signing if the sender allows it – and click Continue. If the bundle contains several documents, you can sign them all at once on a computer."
+        sign_description: "When you open the bundle, you see the sender, their note, the documents and the recipients whose signature is still awaited. Choose how to sign – Electronic Signing, or Verified AdES signing or Signing on paper if the sender allows them – and click Continue. If the bundle contains several documents, you can sign them all at once on a computer."
         sign_screenshot_caption: "Signing a received bundle"
         sign_screenshot_alt: "The You received a document to sign page with the sender, the note from the sender, the document, the Awaiting signature from list and the choice between Electronic Signing and Verified AdES signing, with the Decline and Continue buttons"
         decline_title: "Declining to sign"
@@ -2693,6 +2728,9 @@ en:
       visual_signatures_found_title: "Visual signatures added by"
       visual_signature_badge: "Visual signature"
       visual_signature_added_at: "Added on %{time}"
+      paper_signatures_found_title: "Signed on paper by"
+      paper_signature_badge: "Paper signature"
+      paper_signature_verified: "%{date} · verified by the sender"
       qualified_timestamp: "Qualified Timestamp"
       no_timestamp: "No timestamp"
       timestamps_count: "(%{count} timestamps)"
@@ -2820,6 +2858,24 @@ en:
       step_2_desc: "Use your eID card or mobile key and follow the instructions."
       step_3_title: "Done."
       step_3_desc: "The document is signed."
+    paper_signature_submitted:
+      subject: "A paper signature scan is waiting for your review"
+      badge: "Awaiting review"
+      title: "A paper signature scan is waiting for your review"
+      message: "%{name} uploaded a scan of the document %{document} signed on paper. Review it so that the signature counts."
+      review: "Review scan"
+    paper_signature_approved:
+      subject: "Your paper signature was approved"
+      badge: "Approved"
+      title: "Your paper signature was approved"
+      message: "%{sender} reviewed your scan of the document %{document} and approved the signature."
+    paper_signature_returned:
+      subject: "Your scan was returned"
+      badge: "Returned"
+      title: "Your scan was returned"
+      message: "%{sender} returned your scan of the document %{document}. Reason:"
+      again: "Sign the document again and upload a new scan."
+      open: "Open signing"
     signature_no_longer_required:
       subject: "Your signature is no longer required"
       badge: "Without your signature"
@@ -2904,6 +2960,113 @@ en:
       description:
         one: "In the %{plan} plan, documents and bundles are deleted %{count} day after they are created. If you want to keep them, download them before they are deleted."
         other: "In the %{plan} plan, documents and bundles are deleted %{count} days after they are created. If you want to keep them, download them before they are deleted."
+
+  paper_signatures:
+    document_pages:
+      one: "%{count} page"
+      other: "%{count} pages"
+    errors:
+      unsupported_file: "Upload a PDF from a scanner or photos in JPG or PNG format."
+      unreadable_pdf: "The PDF could not be opened. Upload a scanner PDF without a password, or photos of the pages."
+      too_large: "The scan is larger than the document size limit allows. Upload smaller photos or a scan with a lower resolution."
+      too_many_pages: "A scan can have at most %{count} pages."
+      file_too_large: "A single file can be at most %{size} MB."
+      image_too_large: "The image dimensions are too large. Upload a photo with a lower resolution."
+    alerts:
+      no_pages: "Upload a scan or photos of the pages first."
+      pages_changed: "The pages changed in the meantime. Check them and submit the scan again."
+    notices:
+      awaiting_review: "Your scan is awaiting review. To sign the document another way, discard the scan first."
+      discarded: "The scan was discarded. You can sign the document another way."
+    show:
+      title: "Signing on paper"
+      intro: "Print the document, sign it with a pen and upload a scan or photos of the pages. The sender, %{sender}, then checks the signature."
+      back: "Back to the choice of a signing method"
+      submit: "Submit for review"
+    steps:
+      download:
+        title: "Download and print the document"
+        button: "Download for printing"
+      sign:
+        title: "Sign it with a pen"
+        description: "Sign the document by hand where a signature is required and fill in what goes there (for example the date)."
+      upload:
+        title: "Upload a scan or photos of the pages"
+        dropzone_title: "Drop a scan or photos of the pages here"
+        dropzone_subtitle: "or click to choose files"
+        file_types: "PDF from a scanner or photos (JPG, PNG, HEIC)"
+        button: "Upload"
+        uploading: "Uploading…"
+        failed: "The upload failed. Please try again."
+    phone:
+      title: "Take photos of the pages with your phone"
+      description: "Scan the code with your phone's camera. The pages you photograph appear here by themselves."
+      qr_label: "QR code with the link for taking photos of the pages with a phone"
+    phone_page:
+      title: "Take photos of the signed pages"
+      take_photo: "Take a photo of the next page"
+      choose_from_gallery: "Choose from the gallery"
+      submit:
+        one: "Submit for review (%{count} page)"
+        other: "Submit for review (%{count} pages)"
+    link_expired:
+      title: "The photo link no longer works"
+      message: "Open the signing page on your computer and scan the new code."
+    pages:
+      label: "Uploaded pages"
+      page: "Page %{number}"
+      add: "Add a page"
+      move_earlier: "Move page %{number} earlier"
+      move_later: "Move page %{number} later"
+      remove: "Remove page %{number}"
+      page_count_mismatch:
+        title:
+          one: "The document has %{count} page, you uploaded %{actual}"
+          other: "The document has %{count} pages, you uploaded %{actual}"
+        message: "Upload all pages so that the sender sees the whole signed document. You can submit it anyway."
+    submitted:
+      title: "Your scan was sent for review"
+      message: "%{sender} will check that the document is signed. When they approve or return the signature, we will email you at %{email}."
+      message_without_email: "%{sender} will check that the document is signed. You will see the result on the signing page."
+      scan: "Uploaded scan"
+      submitted_at_html: "Submitted %{time}"
+      replace: "Upload another scan"
+      discard: "Discard the scan and sign another way"
+    draft:
+      title: "You have started signing on paper"
+      message: "You have not submitted the uploaded pages for review yet."
+    returned:
+      title: "The sender returned your scan"
+      reviewed_html: "Returned by %{name}, %{time}"
+    review:
+      title: "Review of a paper signature"
+      back: "Back to the bundle"
+      submitted_at_html: "Scan uploaded %{time}"
+      info:
+        title: "The portal cannot verify that the scan really carries a signature"
+        message: "Compare the uploaded pages with the original document. Once you approve it, the signature counts and the bundle can be completed."
+      original: "Original document"
+      scan: "Uploaded scan"
+      decision:
+        title: "Is the document signed?"
+        hint: "Approving counts the signature. If something is missing, return the scan with a reason."
+      return: "Return scan"
+      approve: "Approve signature"
+      return_dialog:
+        title: "Return scan – %{name}"
+        message: "%{name} will get an email with your reason and can upload a new scan. Their signature does not count until you approve a new scan."
+        reason: "Reason"
+        hint: "They will see the reason in the email and on the signing page."
+        cancel: "Cancel"
+      approved: "The paper signature is approved."
+      returned: "The scan was returned."
+      no_longer_reviewable: "The scan no longer awaits review."
+      alert:
+        title: "%{name} uploaded a scan of the signed document"
+        message: "Review it so that their signature counts."
+      check: "Review scan"
+      approved_by_html: "Signed on paper · approved by %{name} %{time}"
+      download: "Download scan"
 
   plan_limits:
     exceeded:

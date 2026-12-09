@@ -30,6 +30,7 @@ class SignerContract < ApplicationRecord
   belongs_to :contract
   has_many :sessions, dependent: :destroy
   has_many :visual_stamps, dependent: :destroy
+  has_many :paper_signatures, dependent: :destroy
 
   validates :signer, uniqueness: { scope: :contract_id }
 
@@ -37,6 +38,8 @@ class SignerContract < ApplicationRecord
   scope :declined,    -> { where.not(declined_at: nil) }
   scope :signed,      -> { where.not(signed_at: nil) }
   scope :superseded,  -> { where.not(superseded_at: nil) }
+  scope :to_sign,     -> { awaiting.where.not(id: PaperSignature.submitted.select(:signer_contract_id)) }
+  scope :awaiting_paper_review, -> { awaiting.where(id: PaperSignature.submitted.select(:signer_contract_id)) }
 
   def signed?
     signed_at.present?
@@ -54,6 +57,10 @@ class SignerContract < ApplicationRecord
     signed_at.nil? && declined_at.nil? && superseded_at.nil?
   end
 
+  def paper_scan_awaiting_review?
+    paper_signatures.submitted.exists?
+  end
+
   def recipient
     signer.recipient if signer.is_a?(RecipientSigner)
   end
@@ -61,6 +68,13 @@ class SignerContract < ApplicationRecord
   # The account of the signer, nil for signers without one.
   def signing_user
     signer.user || signer.recipient&.user
+  end
+
+  def complete_signature!(at: Time.current, except: signing_user)
+    update_column(:signed_at, at)
+    paper_signatures.open.find_each(&:cancel!)
+    contract.record_signature_request_on_signing!(signing_user)
+    contract.notify_signed!(signer: signer, except: except)
   end
 
   def latest_qes_visual_stamp_for(document)

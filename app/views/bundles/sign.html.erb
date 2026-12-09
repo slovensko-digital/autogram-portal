@@ -115,7 +115,14 @@
                                   (public_signing_available && contract.awaiting_signature?)) && !@recipient&.declined? %>
           <% contract_signed_for_viewer = !contract.awaiting_signature? || @recipient&.signed_contract?(contract) %>
           <% first_document = contract.documents.first %>
-          <% contract_status_label = contract_signed_for_viewer ? t('bundles.status.completed') : t('bundles.status.awaiting_signature') %>
+          <% contract_status = if contract_signed_for_viewer
+                                 :completed
+                               elsif @recipient&.signer_contracts&.find_by(contract: contract)&.paper_scan_awaiting_review?
+                                 :awaiting_review
+                               else
+                                 :awaiting_signature
+                               end %>
+          <% contract_status_label = t("bundles.status.#{contract_status}") %>
           <% contract_status_classes = contract_signed_for_viewer ? 'border-green-200 bg-green-50 text-green-700' : 'border-blue-200 bg-blue-50 text-blue-700' %>
 
           <%# Embedded pages have no sender above the first document to divide it from. %>
@@ -217,7 +224,10 @@
                   <% end %>
                 </div>
               <% elsif contract_signable %>
-                <%= render 'contracts/signing_method_choice', contract: contract, recipient: @recipient %>
+                <%= render 'contracts/paper_signature_state', contract: contract, recipient: @recipient %>
+                <% unless paper_signature_in_progress(contract, @recipient) %>
+                  <%= render 'contracts/signing_method_choice', contract: contract, recipient: @recipient %>
+                <% end %>
               <% end %>
             </div>
           </section>
