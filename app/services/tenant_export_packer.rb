@@ -6,6 +6,7 @@
 # with the cursor (the last contract packed), so an interrupted export resumes after its last finished part.
 class TenantExportPacker
   BATCH_SIZE = 100
+  OVERVIEW_PATH = "prehlad.csv".freeze
 
   Entry = Data.define(:path, :blob, :content) do
     def byte_size
@@ -40,9 +41,41 @@ class TenantExportPacker
     end
   end
 
-  # Finishes the last part once the contracts run out.
+  # The archive records without a contract and the overview go into the open part (a part of its own when the
+  # contracts filled none), which is finished last.
   def finish_packing
-    finish_part if @zip
+    start_part unless @zip
+    pack_archive_records
+    csv = overview_csv
+    put_next_entry(OVERVIEW_PATH)
+    @zip.write(csv)
+    finish_part
+    attach_overview(csv)
+    export.update!(contracts_count: contracts.count, files_count: files_count, byte_size: export.parts.sum { |part| part.blob.byte_size })
+  end
+
+  # The entries of all parts except the overview.
+  def files_count
+    export.parts.sum do |part|
+      part.blob.open { |file| Zip::File.open(file.path) { |zip| zip.entries.count { |entry| entry.name != OVERVIEW_PATH } } }
+    end
+  end
+
+  def pack_archive_records
+    ContractValidationRecord.where(tenant: export.tenant, contract_id: nil).order(:id).each do |record|
+      path = "archiv/#{Paths.safe_name("#{record.created_at.to_date.iso8601} #{record.filename} (#{record.id}).json")}"
+      put_next_entry(path)
+      @zip.write(validation_json(record))
+    end
+  end
+
+  def overview_csv
+    locale = export.requested_by&.locale.presence || I18n.default_locale
+    Overview.new(export, locale:, missing_files: export.missing_files + @part_missing_files, archive_part: export.parts.count + 1).to_csv
+  end
+
+  def attach_overview(csv)
+    export.overview.attach(io: StringIO.new(csv), filename: OVERVIEW_PATH, content_type: "text/csv")
   end
 
   def contracts

@@ -2990,6 +2990,29 @@ en:
       destroy:
         success: "User %{email} was removed from the organization"
 
+  tenant_exports:
+    overview:
+      columns:
+        bundle_name: Bundle
+        bundle_uuid: Bundle UUID
+        contract_uuid: Contract UUID
+        created_at: Created
+        author_email: Author e-mail
+        folder: Folder
+        part: Part
+        documents: Documents
+        signer_name: Signer
+        signer_email: Signer e-mail
+        state: State
+        signed_at: Signed at
+        signing_method: Signing method
+        missing_files: Missing files
+      states:
+        signed: signed
+        declined: declined
+        superseded: superseded
+        withdrawn: withdrawn
+        awaiting: awaiting signature
   tenant_mailer:
     invitation:
       subject: "Invitation to %{tenant} on Autogram Portal"

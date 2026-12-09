@@ -62,7 +62,7 @@ class TenantExportPackerTest < ActiveSupport::TestCase
     assert_equal [ 1, 2, 3 ].map { |number| "autogram-portal-export-#{date}-cast-0#{number}.zip" }, parts.map { |part| part.filename.to_s }
     parts.zip(contracts).each do |part, contract|
       folder = TenantExportPacker::Paths.contract_folder(contract)
-      entries = zip_entries(part)
+      entries = zip_entries(part).except("prehlad.csv")
       assert entries.keys.all? { |path| path.start_with?("#{folder}/") }, "part #{part.filename} holds another contract"
       assert entries.key?("#{folder}/originaly/#{contract.documents.first.filename}")
     end
@@ -127,7 +127,7 @@ class TenantExportPackerTest < ActiveSupport::TestCase
     entries = zip_entries(export.reload.parts.sole)
     assert entries.key?("#{folder}/originaly/zmluva.pdf")
     assert entries.key?("#{folder}/originaly/zmluva (2).pdf")
-    secret = entries.keys - [ "#{folder}/originaly/zmluva.pdf", "#{folder}/originaly/zmluva (2).pdf" ]
+    secret = entries.keys - [ "prehlad.csv", "#{folder}/originaly/zmluva.pdf", "#{folder}/originaly/zmluva (2).pdf" ]
     assert_equal 1, secret.size
     assert_equal "#{folder}/originaly", File.dirname(secret.sole)
     assert_not_includes secret.sole.split("/"), ".."

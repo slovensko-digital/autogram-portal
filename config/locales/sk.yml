@@ -2929,6 +2929,29 @@ sk:
       destroy:
         success: "Používateľ %{email} bol odstránený z organizácie"
 
+  tenant_exports:
+    overview:
+      columns:
+        bundle_name: Balík
+        bundle_uuid: UUID balíka
+        contract_uuid: UUID zmluvy
+        created_at: Vytvorené
+        author_email: E-mail autora
+        folder: Priečinok
+        part: Časť
+        documents: Dokumenty
+        signer_name: Podpisovateľ
+        signer_email: E-mail podpisovateľa
+        state: Stav
+        signed_at: Podpísané
+        signing_method: Spôsob podpisu
+        missing_files: Chýbajúce súbory
+      states:
+        signed: podpísaný
+        declined: odmietnutý
+        superseded: nahradený
+        withdrawn: stiahnutý
+        awaiting: čaká na podpis
   tenant_mailer:
     invitation:
       subject: "Pozvánka do organizácie %{tenant} v Autogram Portali"
