@@ -1,0 +1,7 @@
+<%= t('.title') %>
+
+<%= t('.message', tenant: @tenant_name, expires_at: l(@export.expires_at, format: :long)) %>
+
+<%= t('.hint') %>
+
+<%= t('.download') %>: <%= @url %>

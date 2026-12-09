@@ -2961,6 +2961,21 @@ sk:
       accept: "Prijať pozvánku"
       open_portal: "Otvoriť Autogram Portal"
 
+  tenant_export_mailer:
+    ready:
+      subject: "Export dokumentov je pripravený"
+      badge: "Export pripravený"
+      title: "Export dokumentov je pripravený"
+      message: "Export dokumentov organizácie %{tenant} je pripravený. Jeho časti si môžete stiahnuť do %{expires_at}, potom sa odstránia."
+      hint: "Časti nájdete v nastaveniach organizácie."
+      download: "Stiahnuť export"
+    failed:
+      subject: "Export dokumentov sa nepodaril"
+      badge: "Export zlyhal"
+      title: "Export dokumentov sa nepodaril"
+      message: "Export dokumentov organizácie %{tenant} sa nepodarilo dokončiť. Skúste ho spustiť znova v nastaveniach organizácie."
+      retry: "Otvoriť nastavenia organizácie"
+
   terms_change_mailer:
     notice:
       subject: "Zmena obchodných podmienok a cenníka Autogram Portalu od 1. 1. 2027"

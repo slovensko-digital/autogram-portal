@@ -3022,6 +3022,21 @@ en:
       accept: "Accept invitation"
       open_portal: "Open Autogram Portal"
 
+  tenant_export_mailer:
+    ready:
+      subject: "Your document export is ready"
+      badge: "Export ready"
+      title: "Your document export is ready"
+      message: "The export of the documents of %{tenant} is ready. You can download its parts until %{expires_at}, after which they are deleted."
+      hint: "You can find the parts in the organization settings."
+      download: "Download the export"
+    failed:
+      subject: "The document export failed"
+      badge: "Export failed"
+      title: "The document export failed"
+      message: "The export of the documents of %{tenant} could not be completed. Try starting it again in the organization settings."
+      retry: "Open organization settings"
+
   terms_change_mailer:
     notice:
       subject: "Changes to the Autogram Portal terms and price list from 1 January 2027"
