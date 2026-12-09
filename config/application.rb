@@ -33,8 +33,7 @@ module AutogramPortal
     config.action_dispatch.rescue_responses["Pundit::NotAuthorizedError"] = :forbidden
     # Error pages are rendered by ErrorsController (translated, with a link back to the portal).
     config.exceptions_app = routes
-    # A presigned S3 URL (the download of an export part) works for anyone who has it, so the log shows
-    # "Redirected to [FILTERED]" instead.
+    # A presigned URL works for anyone who has it.
     config.filter_redirect << /X-Amz-Signature/
 
     config.active_job.queue_adapter = :good_job

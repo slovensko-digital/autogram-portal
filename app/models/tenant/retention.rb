@@ -27,7 +27,6 @@ module Tenant::Retention
     [ created_at + retention, (retention_grace_ends_at if plan_changed_at) ].compact.max
   end
 
-  # Whether the grace period after a plan change still runs at +at+.
   def in_plan_change_grace?(at: Time.current)
     plan_changed_at.present? && retention_grace_ends_at > at
   end

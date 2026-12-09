@@ -1,8 +1,5 @@
-# Lets an owner request the export of the organization's documents (packed by TenantExportJob) and download its
-# files. A download redirects to a storage URL made at that moment and valid for minutes (a presigned S3 URL in
-# production), never to a permanent link, so the parts do not go through Puma.
 class Tenants::ExportsController < ApplicationController
-  include ActiveStorage::SetCurrent # the Disk service builds its URLs from the request
+  include ActiveStorage::SetCurrent
 
   DOWNLOAD_URL_EXPIRY = 5.minutes
 
@@ -34,10 +31,8 @@ class Tenants::ExportsController < ApplicationController
     @tenant = current_tenant
   end
 
-  # The new export, the expiry of the previous one and the job are saved together (GoodJob keeps its jobs in the
-  # same database), so an error leaves no pending export without a job. The unique index allows one export in
-  # progress per tenant; a double click that passed the check above fails here. The savepoint keeps a surrounding
-  # transaction usable after the failed INSERT.
+  # One transaction with a savepoint: GoodJob shares the database, so an error leaves no pending export without a job,
+  # and a failed INSERT on the unique index leaves a surrounding transaction usable.
   def request_export
     TenantExport.transaction(requires_new: true) do
       export = @tenant.exports.create!(requested_by: current_user)

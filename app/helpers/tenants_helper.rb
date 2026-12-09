@@ -11,7 +11,6 @@ module TenantsHelper
     tenant&.archivation_enabled? ? t(key) : t("#{key}_without_archivation", default: key.to_sym)
   end
 
-  # A time of an export as the settings and the e-mails show it: Bratislava time, e.g. "9. 12. 2026 14:05".
   def export_time(time)
     time.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M")
   end

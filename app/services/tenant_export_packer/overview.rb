@@ -1,19 +1,15 @@
 require "csv"
 
 class TenantExportPacker
-  # The overview of an export (prehlad.csv): a row per signer of each contract, with the folder and the part it was
-  # packed into. Read from the database, so it covers the parts finished before a resume as well.
   class Overview
     COLUMNS = %w[
       bundle_name bundle_uuid contract_uuid created_at author_email folder part documents
       signer_name signer_email state signed_at signing_method missing_files
     ].freeze
     ARCHIVE_FOLDER = "archiv".freeze
-    # A spreadsheet runs a cell starting with one of these as a formula (names and file names come from signers'
-    # accounts and from the API), so such a cell gets an apostrophe in front and stays text.
+    # Spreadsheets run cells starting with these as formulas, and the values come from users and the API.
     FORMULA_START = /\A[=+\-@\t\r]/
 
-    # +missing_files+ defaults to those saved with the finished parts; the packer adds those of the open part.
     def initialize(export, locale:, missing_files: export.missing_files, archive_part: export.parts.count + 1)
       @export = export
       @locale = locale
@@ -36,7 +32,6 @@ class TenantExportPacker
       row.map { |cell| cell.is_a?(String) && cell.match?(FORMULA_START) ? "'#{cell}" : cell }
     end
 
-    # The bundles with their contracts and documents name the folders (Paths.contract_folder).
     def contracts
       Contract.where(tenant: @export.tenant).includes(
         :author, bundle: { contracts: { documents: { blob_attachment: :blob } } }, documents: { blob_attachment: :blob },

@@ -1,5 +1,4 @@
 class TenantExportPacker
-  # Folder and file names in the export: safe on every filesystem, unique within their folder, diacritics kept.
   module Paths
     MAX_NAME_LENGTH = 100
     MAX_EXTENSION_LENGTH = 16
@@ -7,9 +6,6 @@ class TenantExportPacker
 
     module_function
 
-    # "<date> <bundle name, else the first document's file name> (<uuid8>)" for a bundle, with a folder
-    # "<first document's file name> (<uuid8>)" per contract when the bundle has several; a standalone contract
-    # gets a top folder of its own.
     def contract_folder(contract)
       bundle = contract.bundle
       return top_folder(contract.created_at, first_filename(contract), contract.uuid) unless bundle
@@ -20,8 +16,6 @@ class TenantExportPacker
       "#{folder}/#{safe_name(first_filename(contract))} (#{contract.uuid.first(8)})"
     end
 
-    # One path segment: no separators, control characters or leading dots, at most MAX_NAME_LENGTH characters
-    # with the extension kept.
     def safe_name(name)
       name = ActiveStorage::Filename.new(name.to_s).sanitized.gsub(/[[:cntrl:]]/, "-").sub(/\A[.\s]+/, "")
       name = FALLBACK_NAME if name.empty?
@@ -32,8 +26,6 @@ class TenantExportPacker
       name.delete_suffix(extension)[0, MAX_NAME_LENGTH - extension.length].rstrip + extension
     end
 
-    # +name+, or "name (2).ext", "name (3).ext"… when +names+ (those taken in the folder) has it already; names
-    # differing only in case clash too, as they do on Windows and macOS. Adds the returned name to +names+.
     def unique_in(names, name)
       extension = File.extname(name)
       candidate = name

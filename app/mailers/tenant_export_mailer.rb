@@ -11,8 +11,6 @@ class TenantExportMailer < ApplicationMailer
 
   default to: -> { @user.email }
 
-  # Without the owner who requested the export (their account was deleted after the mail was queued) there is no one
-  # to send it to.
   def ready
     mail(subject: t(".subject")) if @user
   end

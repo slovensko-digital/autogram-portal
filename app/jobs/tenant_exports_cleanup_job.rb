@@ -1,5 +1,3 @@
-# Deletes the files of expired exports and fails the exports in progress whose TenantExportJob is gone (discarded or
-# deleted in the GoodJob dashboard, or never queued), so they do not block the next export forever.
 class TenantExportsCleanupJob < ApplicationJob
   queue_as :default
 
@@ -10,7 +8,6 @@ class TenantExportsCleanupJob < ApplicationJob
 
   private
 
-  # An export that cannot be cleaned up is reported and does not stop the others.
   def each_export(scope)
     scope.find_each do |export|
       yield export

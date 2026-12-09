@@ -1,7 +1,7 @@
 # Deletes bundles and documents older than the retention of the tenant's plan (e.g. BASIC_RETENTION_DAYS).
 # Tenants whose plan changed recently keep their documents until the grace period
 # (PLAN_CHANGE_RETENTION_GRACE_DAYS) passes, e.g. after a cancelled PRO plan (see Tenant::Retention).
-# A tenant whose export is being prepared keeps its documents until the next run, so the export is complete.
+# Tenants with an export in progress are skipped so the export stays complete.
 class TenantRetentionJob < ApplicationJob
   queue_as :default
 

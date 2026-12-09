@@ -1,5 +1,3 @@
-# An export of all documents of a tenant as ZIP parts (see issue #496). A tenant has at most one export in
-# progress, enforced by a unique partial index.
 # == Schema Information
 #
 # Table name: tenant_exports
@@ -47,10 +45,8 @@ class TenantExport < ApplicationRecord
 
   scope :in_progress, -> { where(status: [ :pending, :processing ]) }
   scope :due_for_expiry, -> { ready.where(expires_at: ..Time.current) }
-  # Until the hourly cleanup marks it expired, a ready export past expires_at is no longer offered.
   scope :downloadable, -> { ready.where("expires_at > ?", Time.current) }
 
-  # Size of a ZIP part in bytes; TENANT_EXPORT_PART_MB that is not a positive whole number counts as unset.
   def self.part_size
     megabytes = Integer(ENV["TENANT_EXPORT_PART_MB"].to_s, exception: false)
     (megabytes&.positive? ? megabytes : DEFAULT_PART_MB).megabytes
@@ -64,21 +60,18 @@ class TenantExport < ApplicationRecord
     pending? || processing?
   end
 
-  # Whether a TenantExportJob for this export still waits (e.g. behind the limit of one export packed at a time) or
-  # runs. GoodJob keeps its jobs in the same database, with the export as a GlobalID among their arguments.
+  # Finds the export's unfinished job in good_jobs by its GlobalID.
   def job_unfinished?
     GoodJob::Job.unfinished.job_class(TenantExportJob.name)
       .where("serialized_params -> 'arguments' @> ?::jsonb", [ { "_aj_globalid" => to_global_id.to_s } ].to_json)
       .exists?
   end
 
-  # Marks the export failed first, so it stops blocking a new export even when deleting its files fails too (e.g. in
-  # the storage outage that failed it), then leaves deleting the files to jobs and tells the owner who requested it.
-  # An export that is no longer in progress in the database (its job finished it meanwhile) is left alone.
+  # Marked failed before deleting files, so it stops blocking a new export even when deleting fails.
   def fail!
     return false if TenantExport.in_progress.where(id: id).update_all(status: "failed", updated_at: Time.current).zero?
 
-    reload # forgets the attachment changes of a part that could not be saved
+    reload
     begin
       parts.purge_later
       overview.purge_later
@@ -89,8 +82,6 @@ class TenantExport < ApplicationRecord
     true
   end
 
-  # E-mails the owner who requested the export (+mail+ is :ready or :failed), unless their account was deleted while
-  # the export was packed. A mail that cannot be queued is only reported: the export itself is done.
   def notify_requester(mail)
     reload
     TenantExportMailer.with(export: self).public_send(mail).deliver_later if requested_by
@@ -98,16 +89,12 @@ class TenantExport < ApplicationRecord
     Rails.error.report(error)
   end
 
-  # Detaches the files at once and leaves deleting them from the storage to jobs, so a request that expires the
-  # previous export does not wait on deleting its parts.
   def expire!
     parts.purge_later
     overview.purge_later
     update!(status: :expired)
   end
 
-  # The parts end after the contracts in +part_last_contract_ids+, so a contract belongs to the first part whose
-  # last contract is not smaller than it.
   def part_number_for(contract_id)
     1 + part_last_contract_ids.count { |last_id| last_id < contract_id }
   end

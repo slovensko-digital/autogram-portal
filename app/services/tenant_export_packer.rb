@@ -1,11 +1,3 @@
-# Packs the documents of an organization into the ZIP parts of a TenantExport: per contract its originals, its
-# content versions with their archive validation and its signature evidence, in the folders of Paths.
-#
-# Parts split only between contracts: a part is finished when the next contract would make it larger than the part
-# size, so a contract larger than the part size gets a part of its own. Each finished part is attached together
-# with the cursor (the last contract packed) and the count of its files, so an interrupted export resumes after its
-# last finished part. The closing part is attached together with the overview, so an export interrupted after it is
-# not packed again.
 class TenantExportPacker
   BATCH_SIZE = 100
   OVERVIEW_PATH = "prehlad.csv".freeze
@@ -45,8 +37,6 @@ class TenantExportPacker
     end
   end
 
-  # The archive records without a contract and the overview go into the open part (a part of its own when the
-  # contracts filled none), which is finished last.
   def finish_packing
     start_part unless @zip
     pack_archive_records
@@ -97,7 +87,6 @@ class TenantExportPacker
     @part_last_contract_id = contract.id
   end
 
-  # The files of a contract with their paths, made safe and unique within their folder.
   def contract_entries(contract, evidence_records)
     folder = Paths.contract_folder(contract)
     taken = Hash.new { |names, subfolder| names[subfolder] = Set.new }
@@ -154,8 +143,6 @@ class TenantExportPacker
     @part_files = 0
   end
 
-  # The part, the cursor, the part's missing files and the count of its files are saved together, so a resumed export
-  # never packs the contracts of a finished part again. The closing part also brings the overview and the totals.
   def finish_part(overview_csv: nil)
     @zip.close
     @zip = nil
@@ -196,7 +183,6 @@ class TenantExportPacker
     @part_files += 1
   end
 
-  # The entry starts with the first chunk, so a file missing in the storage leaves no empty entry behind.
   def write_blob(contract, entry)
     started = false
     entry.blob.download do |chunk|
@@ -210,8 +196,7 @@ class TenantExportPacker
     @part_missing_files << { "contract_id" => contract.id, "path" => entry.path }
   end
 
-  # Stored without compression (PDFs and ASiC containers are compressed already), with the name flagged as UTF-8
-  # so unpacking keeps the diacritics.
+  # Entries are flagged UTF-8 so unzip keeps diacritics, and stored uncompressed as PDFs and ASiC are compressed already.
   def put_next_entry(path)
     entry = Zip::Entry.new(@part_path, path, compression_method: Zip::Entry::STORED)
     entry.gp_flags |= Zip::Entry::EFS

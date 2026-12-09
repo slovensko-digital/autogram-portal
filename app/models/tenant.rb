@@ -70,8 +70,6 @@ class Tenant < ApplicationRecord
     max_members.nil? || memberships.count < max_members
   end
 
-  # Documents can be exported by PRO tenants and, until their documents are deleted, by Basic tenants that
-  # have just left PRO.
   def documents_exportable?
     pro? || (basic? && in_plan_change_grace?)
   end
