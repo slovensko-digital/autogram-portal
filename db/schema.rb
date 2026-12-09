@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -474,6 +474,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.index ["user_id"], name: "index_signers_on_user_id"
   end
 
+  create_table "tenant_exports", force: :cascade do |t|
+    t.bigint "byte_size"
+    t.integer "contracts_count"
+    t.datetime "created_at", null: false
+    t.datetime "expires_at"
+    t.integer "files_count"
+    t.datetime "finished_at"
+    t.jsonb "missing_files", default: [], null: false
+    t.bigint "packed_contract_id"
+    t.bigint "part_last_contract_ids", default: [], null: false, array: true
+    t.bigint "requested_by_id"
+    t.datetime "started_at"
+    t.string "status", default: "pending", null: false
+    t.bigint "tenant_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requested_by_id"], name: "index_tenant_exports_on_requested_by_id"
+    t.index ["status", "expires_at"], name: "index_tenant_exports_on_status_and_expires_at"
+    t.index ["tenant_id"], name: "index_tenant_exports_on_tenant_id"
+    t.index ["tenant_id"], name: "index_tenant_exports_one_in_progress_per_tenant", unique: true, where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'processing'::character varying])::text[]))"
+  end
+
   create_table "tenants", force: :cascade do |t|
     t.string "api_token_public_key"
     t.datetime "created_at", null: false
@@ -639,6 +660,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   add_foreign_key "signer_contracts", "signers"
   add_foreign_key "signers", "recipients"
   add_foreign_key "signers", "users"
+  add_foreign_key "tenant_exports", "tenants"
+  add_foreign_key "tenant_exports", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "terms_change_notices", "users", on_delete: :cascade
   add_foreign_key "usage_records", "contracts", on_delete: :nullify
   add_foreign_key "usage_records", "tenants"

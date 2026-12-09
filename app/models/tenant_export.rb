@@ -1,0 +1,67 @@
+# An export of all documents of a tenant as ZIP parts (see issue #496). A tenant has at most one export in
+# progress, enforced by a unique partial index.
+# == Schema Information
+#
+# Table name: tenant_exports
+#
+#  id                     :bigint           not null, primary key
+#  byte_size              :bigint
+#  contracts_count        :integer
+#  expires_at             :datetime
+#  files_count            :integer
+#  finished_at            :datetime
+#  missing_files          :jsonb            not null
+#  part_last_contract_ids :bigint           default([]), not null, is an Array
+#  started_at             :datetime
+#  status                 :string           default("pending"), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  packed_contract_id     :bigint
+#  requested_by_id        :bigint
+#  tenant_id              :bigint           not null
+#
+# Indexes
+#
+#  index_tenant_exports_on_requested_by_id          (requested_by_id)
+#  index_tenant_exports_on_status_and_expires_at    (status,expires_at)
+#  index_tenant_exports_on_tenant_id                (tenant_id)
+#  index_tenant_exports_one_in_progress_per_tenant  (tenant_id) UNIQUE WHERE ((status)::text = ANY ((ARRAY['pending'::character varying, 'processing'::character varying])::text[]))
+#
+# Foreign Keys
+#
+#  fk_rails_...  (requested_by_id => users.id) ON DELETE => nullify
+#  fk_rails_...  (tenant_id => tenants.id)
+#
+class TenantExport < ApplicationRecord
+  RETENTION = 2.days
+  DEFAULT_PART_MB = 500
+
+  belongs_to :tenant
+  belongs_to :requested_by, class_name: "User", optional: true
+
+  enum :status, { pending: "pending", processing: "processing", ready: "ready", failed: "failed", expired: "expired" },
+       validate: true
+
+  has_many_attached :parts
+  has_one_attached :overview
+
+  scope :in_progress, -> { where(status: [ :pending, :processing ]) }
+  scope :due_for_expiry, -> { ready.where(expires_at: ..Time.current) }
+
+  # Size of a ZIP part in bytes.
+  def self.part_size
+    Integer(ENV["TENANT_EXPORT_PART_MB"].presence || DEFAULT_PART_MB).megabytes
+  end
+
+  def expire!
+    parts.purge
+    overview.purge
+    update!(status: :expired)
+  end
+
+  # The parts end after the contracts in +part_last_contract_ids+, so a contract belongs to the first part whose
+  # last contract is not smaller than it.
+  def part_number_for(contract_id)
+    1 + part_last_contract_ids.count { |last_id| last_id < contract_id }
+  end
+end

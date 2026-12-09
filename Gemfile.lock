@@ -567,6 +567,7 @@ DEPENDENCIES
   rollbar
   rqrcode
   rubocop-rails-omakase
+  rubyzip (~> 3.7)
   selenium-webdriver
   solid_cable
   solid_cache

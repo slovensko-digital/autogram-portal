@@ -30,6 +30,7 @@ class Tenant < ApplicationRecord
   has_many :bundles, dependent: :destroy
   has_many :contracts, dependent: :destroy
   has_many :contract_validation_records, dependent: :destroy
+  has_many :exports, class_name: "TenantExport", dependent: :destroy
 
   validates :name, presence: true
   validate :members_fit_plan, if: :plan_changed?
@@ -67,6 +68,12 @@ class Tenant < ApplicationRecord
 
   def can_add_member?
     max_members.nil? || memberships.count < max_members
+  end
+
+  # Documents can be exported by PRO tenants and, until their documents are deleted, by Basic tenants that
+  # have just left PRO.
+  def documents_exportable?
+    pro? || (basic? && in_plan_change_grace?)
   end
 
   def owner?(user)
