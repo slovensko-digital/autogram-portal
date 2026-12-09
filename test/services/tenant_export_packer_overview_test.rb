@@ -12,7 +12,7 @@ class TenantExportPackerOverviewTest < ActiveSupport::TestCase
   end
 
   def rows_of(csv)
-    CSV.parse(csv.delete_prefix("﻿"), col_sep: ";", headers: true)
+    CSV.parse(csv.delete_prefix("\uFEFF"), col_sep: ";", headers: true)
   end
 
   test "writes a row per contract and signer with its folder and part" do
@@ -49,9 +49,30 @@ class TenantExportPackerOverviewTest < ActiveSupport::TestCase
     assert rows.map { |row| row[5] }.none? { |folder| folder.start_with?("'") }
   end
 
+  test "reads the rows of any number of bundles with the same number of queries" do
+    tenant = Tenant.create!(name: "Počty s.r.o.", plan: :pro)
+    export = tenant.exports.create!
+    add_bundle = lambda do
+      bundle = Bundle.create!(tenant: tenant, contracts: [ export_contract("a.pdf", "%PDF-1.4 a"), export_contract("b.pdf", "%PDF-1.4 b") ])
+      bundle.recipients.create!(email: "podpisujuci@example.com", name: "Podpisujúci")
+    end
+    queries = lambda do
+      count = 0
+      counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { TenantExportPacker::Overview.new(export, locale: :sk).to_csv }
+      count
+    end
+    add_bundle.call
+    one_bundle = queries.call
+
+    3.times { add_bundle.call }
+
+    assert_equal one_bundle, queries.call
+  end
+
   test "starts with a BOM and separates the columns with semicolons" do
     csv = zip_entries(pack(build_export_tenant).parts.last)["prehlad.csv"]
-    assert csv.start_with?("﻿")
+    assert csv.start_with?("\uFEFF")
     assert_includes csv.lines.first, ";"
   end
 

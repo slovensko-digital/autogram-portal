@@ -142,14 +142,16 @@ Authentication redirects that halt before an action do not require a policy call
 | `Tenants#leave` | Web, current tenant membership | `TenantPolicy#leave?`: selected-tenant member | Last owner gets the model error and remains signed in; success signs out |
 | `Tenants::Memberships#create` | Web, current tenant | `TenantPolicy#manage_memberships?`: owner | Owner redirect precedes inviting; capacity/role checks stay in models |
 | `Tenants::Memberships#destroy` | Web, child found through current tenant | Same parent policy | Non-owner redirect precedes child lookup; foreign child 404; last-owner model error preserved |
+| `Tenants::Exports#create` | Web, current tenant | `TenantPolicy#export?`: owner, and the tenant is PRO or in the grace period after leaving PRO | Settings redirect, `tenants.alerts.owner_required`; an export already in progress (checked first, then the unique partial index) redirects with `tenants.exports.create.in_progress` |
+| `Tenants::Exports#download` | Web, `current_tenant.exports.downloadable`, then that export's own `parts`/`overview` attachment | `TenantPolicy#download_export?`: owner, whatever the plan | Same redirect for a non-owner, before the lookup; a foreign, expired or not ready export or another export's file 404. Redirects to a storage URL valid for 5 minutes, the intentional exception to `rails_storage_proxy` |
 | `TenantSelections#show` | Signed-in user without selected tenant | `TenantSelection::TenantPolicy#show?` | Signed-out users redirect to login; a selected tenant redirects to the dashboard before authorization |
 | `TenantSelections#update` | Same, `current_user.tenants.find` | `TenantSelection::TenantPolicy#update?`: membership | Foreign tenant 404; existing selection cannot be switched until sign-out |
 | `Admin::Tenants#index/new/create/edit/update/add_member` | Web user, existing admin lookups | `AdminPolicy#access?`: admin feature | Controller 403 and existing route authentication preserved |
 | `Admin::Settings#show/update` | Web user, `current_user` | Same headless admin policy | Updates only the admin's own features; the admin feature stays enabled |
 | `Admin::PortalInstances#index/new/create/edit/update/verify/revoke` | Same | Same headless admin policy | Same; portal/service validation remains unchanged |
 
-The settings view's `manage_memberships?` and `edit_api_key?` predicates are checked
-in integration tests. They are not a replacement for controller authorization.
+The settings view's `manage_memberships?`, `edit_api_key?` and `export?` predicates are
+checked in integration tests. They are not a replacement for controller authorization.
 
 | Controller/action | Principal and lookup | Permission | Existing denial or invariant |
 | --- | --- | --- | --- |

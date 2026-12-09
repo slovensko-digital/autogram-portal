@@ -53,6 +53,15 @@ class TenantExportTest < ActiveSupport::TestCase
     ENV.delete("TENANT_EXPORT_PART_MB")
   end
 
+  test "an invalid or non-positive TENANT_EXPORT_PART_MB falls back to 500 MB" do
+    [ "0", "-5", "abc", "1.5" ].each do |value|
+      ENV["TENANT_EXPORT_PART_MB"] = value
+      assert_equal 500.megabytes, TenantExport.part_size, value
+    end
+  ensure
+    ENV.delete("TENANT_EXPORT_PART_MB")
+  end
+
   test "the part of a contract follows the last contracts of the finished parts" do
     export = TenantExport.new(part_last_contract_ids: [ 10, 25 ])
     assert_equal 1, export.part_number_for(3)

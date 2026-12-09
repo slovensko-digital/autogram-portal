@@ -1,11 +1,13 @@
 # Deletes bundles and documents older than the retention of the tenant's plan (e.g. BASIC_RETENTION_DAYS).
 # Tenants whose plan changed recently keep their documents until the grace period
 # (PLAN_CHANGE_RETENTION_GRACE_DAYS) passes, e.g. after a cancelled PRO plan (see Tenant::Retention).
+# A tenant whose export is being prepared keeps its documents until the next run, so the export is complete.
 class TenantRetentionJob < ApplicationJob
   queue_as :default
 
   def perform
-    Tenant.where(plan: PlanLimits.plans_with_retention).find_each do |tenant|
+    tenants = Tenant.where(plan: PlanLimits.plans_with_retention).where.not(id: TenantExport.in_progress.select(:tenant_id))
+    tenants.find_each do |tenant|
       cutoff = tenant.retention_cutoff
       delete_expired(tenant, cutoff) if cutoff
     end

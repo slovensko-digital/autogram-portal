@@ -169,6 +169,25 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.location, "prehlad.csv"
   end
 
+  test "the log does not show the signed storage URL a download redirects to" do
+    export = ready_export
+    presigned = "https://bucket.s3.eu-central-1.amazonaws.com/key?X-Amz-Credential=AKIA&X-Amz-Expires=300&X-Amz-Signature=abc123"
+    ActiveStorage::Blob.alias_method(:original_url, :url)
+    ActiveStorage::Blob.define_method(:url) { |**| presigned }
+    logged = []
+    subscriber = ActiveSupport::Notifications.subscribe("redirect_to.action_controller") { |event| logged << event.payload[:location] }
+    sign_in @owner
+
+    get download_tenant_export_path(export, attachment_id: export.parts.first.id)
+
+    assert_redirected_to presigned
+    assert_equal [ "[FILTERED]" ], logged
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+    ActiveStorage::Blob.alias_method(:url, :original_url)
+    ActiveStorage::Blob.remove_method(:original_url)
+  end
+
   test "an expired export or another export's file cannot be downloaded" do
     past = ready_export(expires_at: 1.minute.ago)
     current = ready_export
@@ -224,6 +243,18 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("tenants.export.failed")
     assert_select "a[href^='#{tenant_exports_path}']", count: 0
     assert_select "form[action='#{tenant_exports_path}']", count: 1
+  ensure
+    ENV.delete("TENANT_EXPORT_PART_MB")
+  end
+
+  test "the settings render with an invalid part size" do
+    ENV["TENANT_EXPORT_PART_MB"] = "0"
+    sign_in @owner
+
+    get edit_user_registration_path
+
+    assert_response :success
+    assert_select "form[action='#{tenant_exports_path}']"
   ensure
     ENV.delete("TENANT_EXPORT_PART_MB")
   end

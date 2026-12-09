@@ -94,6 +94,32 @@ class TenantExportJobTest < ActiveJob::TestCase
     assert @export.reload.ready?
   end
 
+  test "queues no e-mail when the requesting user is deleted while the export is packed" do
+    adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    user = User.create!(email: "odchadzajuci@example.com")
+    @export.update!(requested_by: user)
+    deleting = Class.new(TenantExportJob) do
+      def self.name = "UserDeletingTenantExportJob"
+
+      private
+
+      def pack(export)
+        super
+        export.requested_by.destroy!
+      end
+    end
+
+    assert_no_enqueued_emails do
+      assert_no_error_reported { deleting.perform_now(@export) }
+    end
+
+    assert @export.reload.ready?
+    assert_nil @export.requested_by_id
+  ensure
+    ActiveJob::Base.queue_adapter = adapter
+  end
+
   test "leaves an expired or ready export alone" do
     @export.update!(status: :ready)
     assert_no_emails { TenantExportJob.perform_now(@export) }

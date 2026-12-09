@@ -2478,12 +2478,12 @@ sk:
             description: "Vlastník pozve člena zadaním e-mailu a roly (Člen alebo Vlastník) a môže členov odstrániť. Pozvaný dostane e-mail, a ak ešte nemá účet, vytvorí sa mu. Plán Basic umožňuje iba jedného používateľa."
           export:
             label: "Export dokumentov"
-            description: "Vlastník organizácie s plánom PRO (alebo počas odkladnej lehoty po skončení plánu PRO) môže pripraviť export všetkých dokumentov organizácie: originálov, všetkých podpísaných verzií, dôkazov o podpisoch a prehľadu prehlad.csv, kto čo a kedy podpísal. Export sa pripravuje na pozadí ako ZIP súbory po približne 500 MB a vlastník, ktorý ho vyžiadal, dostane e-mail. Časti si môžete stiahnuť v nastaveniach organizácie 2 dni, potom sa odstránia. Nový export nahradí predchádzajúci."
+            description: "Vlastník organizácie s plánom PRO (alebo počas odkladnej lehoty po skončení plánu PRO) môže pripraviť export všetkých dokumentov organizácie: originálov, všetkých podpísaných verzií, dôkazov o podpisoch a prehľadu prehlad.csv, kto čo a kedy podpísal. Export sa pripravuje na pozadí ako ZIP súbory, predvolene po približne 500 MB, a vlastník, ktorý ho vyžiadal, dostane e-mail. Časti si môžete stiahnuť v nastaveniach organizácie 2 dni, potom sa odstránia. Nový export nahradí predchádzajúci."
           leave:
             label: "Opustiť organizáciu"
             description: "Ak ste členom viacerých organizácií, organizáciu môžete opustiť. Posledný vlastník ju opustiť nemôže."
-        organization_screenshot_caption: "Nastavenia organizácie s plánom PRO"
-        organization_screenshot_alt: "Sekcia Organizácia s označením Plán PRO, poľami Názov organizácie a Verejný kľúč API tokenu, Využitím plánu, zoznamom členov s rolami Vlastník a Člen a formulárom Pozvať člena"
+        organization_screenshot_caption: "Nastavenia organizácie s plánom PRO vrátane exportu dokumentov"
+        organization_screenshot_alt: "Sekcia Organizácia s označením Plán PRO, poľami Názov organizácie a Verejný kľúč API tokenu, Využitím plánu, sekciou Export dokumentov s odhadom počtu častí a tlačidlom Pripraviť export, zoznamom členov s rolami Vlastník a Člen a formulárom Pozvať člena"
       federation:
         title: "Federácia medzi portálmi"
         intro: "Autogram Portal dokáže odovzdávať požiadavky na podpis medzi inštanciami portálu. Pôvodný portál zostáva vlastníkom balíka, zatiaľ čo domáci portál adresáta pomáha s lokálnym prihlásením a prevzatím požiadavky."

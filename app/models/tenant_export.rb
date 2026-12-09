@@ -50,9 +50,10 @@ class TenantExport < ApplicationRecord
   # Until the hourly cleanup marks it expired, a ready export past expires_at is no longer offered.
   scope :downloadable, -> { ready.where("expires_at > ?", Time.current) }
 
-  # Size of a ZIP part in bytes.
+  # Size of a ZIP part in bytes; TENANT_EXPORT_PART_MB that is not a positive whole number counts as unset.
   def self.part_size
-    Integer(ENV["TENANT_EXPORT_PART_MB"].presence || DEFAULT_PART_MB).megabytes
+    megabytes = Integer(ENV["TENANT_EXPORT_PART_MB"].to_s, exception: false)
+    (megabytes&.positive? ? megabytes : DEFAULT_PART_MB).megabytes
   end
 
   def downloadable?
@@ -85,9 +86,10 @@ class TenantExport < ApplicationRecord
     notify_requester(:failed)
   end
 
-  # E-mails the owner who requested the export (+mail+ is :ready or :failed). A mail that cannot be queued is only
-  # reported: the export itself is done.
+  # E-mails the owner who requested the export (+mail+ is :ready or :failed), unless their account was deleted while
+  # the export was packed. A mail that cannot be queued is only reported: the export itself is done.
   def notify_requester(mail)
+    reload
     TenantExportMailer.with(export: self).public_send(mail).deliver_later if requested_by
   rescue StandardError => error
     Rails.error.report(error)

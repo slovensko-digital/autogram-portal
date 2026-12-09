@@ -11,9 +11,9 @@
   <% if downloadable %>
     <div class="px-5 py-4 border-b border-gray-100 text-sm text-gray-600 space-y-1">
       <% if export.finished_at %>
-        <p><%= t('.finished_at', time: export.finished_at.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M")) %></p>
+        <p><%= t('.finished_at', time: export_time(export.finished_at)) %></p>
       <% end %>
-      <p class="font-medium text-gray-900"><%= t('.available_until', time: export.expires_at.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M")) %></p>
+      <p class="font-medium text-gray-900"><%= t('.available_until', time: export_time(export.expires_at)) %></p>
     </div>
     <ul role="list" class="divide-y divide-gray-100">
       <% [ *export.parts_attachments.includes(:blob).order(:id), export.overview_attachment ].compact.each do |file| %>

@@ -23,6 +23,23 @@ class TenantExportMailerTest < ActionMailer::TestCase
     assert_includes mail.html_part.body.decoded, "Export s.r.o."
   end
 
+  test "the ready e-mail shows until when the export can be downloaded in Bratislava time" do
+    @export.update!(expires_at: Time.utc(2026, 12, 11, 23, 30))
+    mail = TenantExportMailer.with(export: @export).ready
+
+    assert_includes mail.text_part.body.decoded, "12. 12. 2026 00:30"
+    assert_includes mail.html_part.body.decoded, "12. 12. 2026 00:30"
+  end
+
+  test "no e-mail goes out when the owner who requested the export was deleted" do
+    @export.update!(requested_by: nil)
+
+    assert_no_emails do
+      TenantExportMailer.with(export: @export).ready.deliver_now
+      TenantExportMailer.with(export: @export).failed.deliver_now
+    end
+  end
+
   test "the failed e-mail names the organization and links to the settings" do
     mail = TenantExportMailer.with(export: @export).failed
     assert_equal "Export dokumentov sa nepodaril", mail.subject

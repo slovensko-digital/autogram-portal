@@ -11,6 +11,11 @@ module TenantsHelper
     tenant&.archivation_enabled? ? t(key) : t("#{key}_without_archivation", default: key.to_sym)
   end
 
+  # A time of an export as the settings and the e-mails show it: Bratislava time, e.g. "9. 12. 2026 14:05".
+  def export_time(time)
+    time.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M")
+  end
+
   # A usage value (Tenant::Usage::UsageEntry#used or #max) in the unit of its limit.
   def plan_usage_value(limit, value)
     limit == :storage ? PlanLimits::Exceeded.format(limit, value) : number_with_delimiter(value)

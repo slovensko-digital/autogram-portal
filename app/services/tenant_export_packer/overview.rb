@@ -27,7 +27,7 @@ class TenantExportPacker
         contracts.find_each { |contract| contract_rows(contract).each { |row| rows << as_text(row) } }
         archive_records.each { |record| rows << as_text(archive_row(record)) }
       end
-      "﻿#{csv}"
+      "\uFEFF#{csv}"
     end
 
     private
@@ -36,9 +36,10 @@ class TenantExportPacker
       row.map { |cell| cell.is_a?(String) && cell.match?(FORMULA_START) ? "'#{cell}" : cell }
     end
 
+    # The bundles with their contracts and documents name the folders (Paths.contract_folder).
     def contracts
       Contract.where(tenant: @export.tenant).includes(
-        :bundle, :author, documents: { blob_attachment: :blob },
+        :author, bundle: { contracts: { documents: { blob_attachment: :blob } } }, documents: { blob_attachment: :blob },
         signer_contracts: [ :sessions, { signer: [ :user, :recipient ] } ]
       )
     end
