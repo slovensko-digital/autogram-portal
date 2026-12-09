@@ -36,6 +36,19 @@ class TenantExportPackerOverviewTest < ActiveSupport::TestCase
     assert rows.none? { |row| row[2] == data[:foreign].uuid }
   end
 
+  test "keeps a spreadsheet from running formulas in the cells" do
+    data = build_export_tenant
+    formula = '=HYPERLINK("https://example.com","klik")'
+    data[:signed_recipient].update_columns(name: formula)
+    dashed = export_contract("-x.pdf", "%PDF-1.4 x", tenant: data[:tenant])
+
+    rows = rows_of(zip_entries(pack(data).parts.last)["prehlad.csv"])
+
+    assert_equal "'#{formula}", rows.find { |row| row[2] == data[:first].uuid && row[9] == "podpisany@example.com" }[8]
+    assert_equal "'-x.pdf", rows.find { |row| row[2] == dashed.uuid }[7]
+    assert rows.map { |row| row[5] }.none? { |folder| folder.start_with?("'") }
+  end
+
   test "starts with a BOM and separates the columns with semicolons" do
     csv = zip_entries(pack(build_export_tenant).parts.last)["prehlad.csv"]
     assert csv.start_with?("﻿")

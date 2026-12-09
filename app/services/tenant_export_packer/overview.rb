@@ -9,6 +9,9 @@ class TenantExportPacker
       signer_name signer_email state signed_at signing_method missing_files
     ].freeze
     ARCHIVE_FOLDER = "archiv".freeze
+    # A spreadsheet runs a cell starting with one of these as a formula (names and file names come from signers'
+    # accounts and from the API), so such a cell gets an apostrophe in front and stays text.
+    FORMULA_START = /\A[=+\-@\t\r]/
 
     # +missing_files+ defaults to those saved with the finished parts; the packer adds those of the open part.
     def initialize(export, locale:, missing_files: export.missing_files, archive_part: export.parts.count + 1)
@@ -21,13 +24,17 @@ class TenantExportPacker
     def to_csv
       csv = CSV.generate(col_sep: ";") do |rows|
         rows << COLUMNS.map { |column| I18n.t("tenant_exports.overview.columns.#{column}", locale: @locale) }
-        contracts.find_each { |contract| contract_rows(contract).each { |row| rows << row } }
-        archive_records.each { |record| rows << archive_row(record) }
+        contracts.find_each { |contract| contract_rows(contract).each { |row| rows << as_text(row) } }
+        archive_records.each { |record| rows << as_text(archive_row(record)) }
       end
       "﻿#{csv}"
     end
 
     private
+
+    def as_text(row)
+      row.map { |cell| cell.is_a?(String) && cell.match?(FORMULA_START) ? "'#{cell}" : cell }
+    end
 
     def contracts
       Contract.where(tenant: @export.tenant).includes(
