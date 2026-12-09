@@ -35,6 +35,9 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: TenantExportJob, args: [ export ])
     assert_redirected_to edit_user_registration_path(anchor: "organization")
     assert_equal I18n.t("tenants.exports.create.success"), flash[:notice]
+
+    event = ActivityEvent.tenant_export_requested.sole
+    assert_equal [ @tenant.id, "pro", "web", @tenant.storage_bytes ], [ event.tenant_id, event.plan, event.channel, event.byte_size ]
   end
 
   test "a second request while an export is prepared is refused" do
@@ -69,7 +72,7 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
   end
 
   test "a request whose previous export cannot be expired leaves both exports as they were" do
-    previous = ready_export
+    previous = ready_export(expires_at: 1.minute.ago)
     TenantExport.alias_method(:original_expire!, :expire!)
     TenantExport.define_method(:expire!) { raise "storage down" }
     sign_in @owner
@@ -85,8 +88,24 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     TenantExport.remove_method(:original_expire!)
   end
 
-  test "a new export deletes the files of the previous one" do
+  test "a request while an export can be downloaded is refused" do
     previous = ready_export
+    sign_in @owner
+
+    assert_no_difference -> { TenantExport.count } do
+      post tenant_exports_path
+    end
+
+    assert_redirected_to edit_user_registration_path(anchor: "organization")
+    assert_equal I18n.t("tenants.exports.create.ready_exists"), flash[:alert]
+    assert previous.reload.ready?
+    assert previous.parts.attached?
+    assert_no_enqueued_jobs only: TenantExportJob
+    assert_not ActivityEvent.tenant_export_requested.exists?
+  end
+
+  test "a new export deletes the files of a previous one past its download time" do
+    previous = ready_export(expires_at: 1.minute.ago)
     blobs = [ previous.parts.first.blob, previous.overview.blob ]
     sign_in @owner
 
@@ -98,6 +117,44 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_not previous.overview.attached?
     blobs.each { |blob| assert_enqueued_with(job: ActiveStorage::PurgeJob, args: [ blob ]) }
     assert @tenant.exports.pending.exists?
+  end
+
+  test "an owner deletes the export and can then request a new one" do
+    export = ready_export
+    blobs = [ export.parts.first.blob, export.overview.blob ]
+    sign_in @owner
+
+    delete tenant_export_path(export)
+
+    assert_redirected_to edit_user_registration_path(anchor: "organization")
+    assert_equal I18n.t("tenants.exports.destroy.success"), flash[:notice]
+    export.reload
+    assert export.expired?
+    assert_not export.parts.attached?
+    assert_not export.overview.attached?
+    blobs.each { |blob| assert_enqueued_with(job: ActiveStorage::PurgeJob, args: [ blob ]) }
+    event = ActivityEvent.tenant_export_deleted.sole
+    assert_equal [ @tenant.id, "pro", "web" ], [ event.tenant_id, event.plan, event.channel ]
+
+    assert_difference -> { @tenant.exports.pending.count }, 1 do
+      post tenant_exports_path
+    end
+  end
+
+  test "only a ready export of the organization can be deleted" do
+    preparing = @tenant.exports.create!(requested_by: @owner)
+    foreign = ready_export(tenant: tenants(:two))
+    deleted = ready_export
+    deleted.expire!
+    sign_in @owner
+
+    [ preparing, foreign, deleted ].each do |export|
+      delete tenant_export_path(export)
+      assert_response :not_found
+    end
+    assert preparing.reload.pending?
+    assert foreign.reload.ready?
+    assert_not ActivityEvent.tenant_export_deleted.exists?
   end
 
   test "a member who is not the owner cannot request or download" do
@@ -122,6 +179,13 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_equal member, controller.current_user
     assert_redirected_to edit_user_registration_path(anchor: "organization")
     assert_equal I18n.t("tenants.alerts.owner_required"), flash[:alert]
+
+    delete tenant_export_path(export)
+
+    assert_equal member, controller.current_user
+    assert_redirected_to edit_user_registration_path(anchor: "organization")
+    assert_equal I18n.t("tenants.alerts.owner_required"), flash[:alert]
+    assert export.reload.ready?
 
     get edit_user_registration_path
     assert_select "form[action='#{tenant_exports_path}']", count: 0
@@ -154,6 +218,8 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     location = response.location
     assert_includes location, "/rails/active_storage/disk/"
     assert_includes location, PART_NAME
+    event = ActivityEvent.tenant_export_downloaded.sole
+    assert_equal [ @tenant.id, "pro", "web", export.parts.first.byte_size ], [ event.tenant_id, event.plan, event.channel, event.byte_size ]
 
     get location
     assert_response :success
@@ -235,7 +301,9 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, PART_NAME
     assert_includes response.body, human_size(part.byte_size)
     assert_includes response.body, I18n.t("tenants.export.available_until", time: export.expires_at.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M"))
-    assert_select "form[action='#{tenant_exports_path}']", count: 1
+    assert_select "form[action='#{tenant_exports_path}']", count: 0
+    assert_select "form[action='#{tenant_export_path(export)}'] button", text: I18n.t("tenants.export.delete")
+    assert_includes response.body, I18n.t("tenants.export.delete_hint")
 
     export.update!(status: :failed)
     get edit_user_registration_path
@@ -243,6 +311,7 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t("tenants.export.failed")
     assert_select "a[href^='#{tenant_exports_path}']", count: 0
     assert_select "form[action='#{tenant_exports_path}']", count: 1
+    assert_select "form[action='#{tenant_export_path(export)}']", count: 0
   ensure
     ENV.delete("TENANT_EXPORT_PART_MB")
   end

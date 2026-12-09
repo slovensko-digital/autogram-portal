@@ -11,6 +11,7 @@ class Tenants::ExportsController < ApplicationController
   def create
     authorize @tenant, :export?
     return redirect_in_progress if @tenant.exports.in_progress.exists?
+    return redirect_to(tenant_settings_path, alert: t(".ready_exists")) if @tenant.exports.downloadable.exists?
 
     return redirect_in_progress unless request_export
 
@@ -21,8 +22,20 @@ class Tenants::ExportsController < ApplicationController
     authorize @tenant, :download_export?
     export = @tenant.exports.downloadable.find(params[:id])
     attachment = ActiveStorage::Attachment.where(record: export, name: %w[parts overview]).find(params[:attachment_id])
+    ActivityEvent.record_export!(:tenant_export_downloaded, @tenant, byte_size: attachment.blob.byte_size)
 
     redirect_to attachment.blob.url(expires_in: DOWNLOAD_URL_EXPIRY, disposition: :attachment), allow_other_host: true
+  end
+
+  def destroy
+    authorize @tenant, :destroy_export?
+    export = @tenant.exports.ready.find(params[:id])
+    TenantExport.transaction do
+      export.expire!
+      ActivityEvent.record_export!(:tenant_export_deleted, @tenant)
+    end
+
+    redirect_to tenant_settings_path, notice: t(".success")
   end
 
   private
@@ -37,6 +50,7 @@ class Tenants::ExportsController < ApplicationController
     TenantExport.transaction(requires_new: true) do
       export = @tenant.exports.create!(requested_by: current_user)
       @tenant.exports.ready.find_each(&:expire!)
+      ActivityEvent.record_export!(:tenant_export_requested, @tenant, byte_size: @tenant.storage_bytes)
       TenantExportJob.perform_later(export) or raise ActiveJob::EnqueueError, "TenantExportJob for export #{export.id} was not enqueued"
     end
   rescue ActiveRecord::RecordNotUnique

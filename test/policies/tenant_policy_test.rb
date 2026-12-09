@@ -47,14 +47,16 @@ class TenantPolicyTest < ActiveSupport::TestCase
     assert_not policy.leave?
     assert_not policy.export?
     assert_not policy.download_export?
+    assert_not policy.destroy_export?
   end
 
-  test "an owner of a PRO organization may request and download an export" do
+  test "an owner of a PRO organization may request, download and delete an export" do
     @tenant.update!(plan: :pro)
     policy = tenant_policy(@owner)
 
     assert policy.export?
     assert policy.download_export?
+    assert policy.destroy_export?
   end
 
   test "an owner of a Basic organization may export only during the grace period after leaving PRO" do
@@ -68,16 +70,18 @@ class TenantPolicyTest < ActiveSupport::TestCase
     travel PlanLimits.plan_change_grace + 1.minute do
       assert_not tenant_policy(@owner).export?
       assert tenant_policy(@owner).download_export?, "a ready export stays downloadable after the plan changes"
+      assert tenant_policy(@owner).destroy_export?, "and the owner can still delete it"
     end
   end
 
-  test "a member who is not the owner may neither request nor download an export" do
+  test "a member who is not the owner may not request, download or delete an export" do
     @tenant.update!(plan: :pro)
     @tenant.memberships.create!(user: users(:two))
     policy = tenant_policy(users(:two))
 
     assert_not policy.export?
     assert_not policy.download_export?
+    assert_not policy.destroy_export?
   end
 
   test "anonymous and missing tenant contexts grant no access" do
@@ -86,6 +90,7 @@ class TenantPolicyTest < ActiveSupport::TestCase
       assert_not policy.manage_memberships?
       assert_not policy.leave?
       assert_not policy.download_export?
+    assert_not policy.destroy_export?
     end
   end
 

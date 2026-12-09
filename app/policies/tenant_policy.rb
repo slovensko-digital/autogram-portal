@@ -19,6 +19,10 @@ class TenantPolicy < ApplicationPolicy
     update?
   end
 
+  def destroy_export?
+    download_export?
+  end
+
   def leave?
     selected_tenant? && context.user.member_of?(record)
   end
