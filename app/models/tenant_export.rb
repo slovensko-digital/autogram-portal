@@ -74,8 +74,10 @@ class TenantExport < ApplicationRecord
 
   # Marks the export failed first, so it stops blocking a new export even when deleting its files fails too (e.g. in
   # the storage outage that failed it), then leaves deleting the files to jobs and tells the owner who requested it.
+  # An export that is no longer in progress in the database (its job finished it meanwhile) is left alone.
   def fail!
-    update_columns(status: "failed", updated_at: Time.current)
+    return false if TenantExport.in_progress.where(id: id).update_all(status: "failed", updated_at: Time.current).zero?
+
     reload # forgets the attachment changes of a part that could not be saved
     begin
       parts.purge_later
@@ -84,6 +86,7 @@ class TenantExport < ApplicationRecord
       Rails.error.report(error)
     end
     notify_requester(:failed)
+    true
   end
 
   # E-mails the owner who requested the export (+mail+ is :ready or :failed), unless their account was deleted while

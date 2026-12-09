@@ -68,6 +68,25 @@ class TenantExportsCleanupJobTest < ActiveJob::TestCase
     assert processing.reload.processing?
   end
 
+  test "leaves alone an export whose job finished it after the cleanup loaded it" do
+    export = TenantExport.create!(tenant: tenants(:one), requested_by: users(:one), status: :processing)
+    export.parts.attach(io: StringIO.new("zip"), filename: "part-1.zip", content_type: "application/zip")
+    TenantExport.alias_method(:original_job_unfinished?, :job_unfinished?)
+    TenantExport.define_method(:job_unfinished?) do
+      TenantExport.where(id: id).update_all(status: "ready", expires_at: 2.days.from_now) # the job finishes just now
+      false
+    end
+
+    assert_no_emails { TenantExportsCleanupJob.perform_now }
+
+    export.reload
+    assert export.ready?
+    assert export.parts.attached?
+  ensure
+    TenantExport.alias_method(:job_unfinished?, :original_job_unfinished?)
+    TenantExport.remove_method(:original_job_unfinished?)
+  end
+
   test "an export that cannot be cleaned up is reported and does not stop the others" do
     broken = TenantExport.create!(tenant: tenants(:one), status: :processing)
     orphan = TenantExport.create!(tenant: tenants(:two), status: :processing)
