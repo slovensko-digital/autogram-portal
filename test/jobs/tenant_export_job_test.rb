@@ -48,6 +48,44 @@ class TenantExportJobTest < ActiveJob::TestCase
     assert_equal I18n.t("tenant_export_mailer.failed.subject", locale: :sk), ActionMailer::Base.deliveries.last.subject
   end
 
+  test "marks the export failed and tells the owner even when deleting its files fails too" do
+    failing = Class.new(TenantExportJob) do
+      def self.name = "StorageDownTenantExportJob"
+
+      private
+
+      def pack(export)
+        export.parts.attach(io: StringIO.new("part"), filename: "part.zip", content_type: "application/zip")
+        raise "storage down"
+      end
+    end
+    service = ActiveStorage::Blob.service
+    service.define_singleton_method(:delete) { |*| raise "storage down" }
+
+    assert_emails 1 do
+      assert_error_reported(RuntimeError) { failing.perform_now(@export) }
+    end
+
+    assert @export.reload.failed?
+  ensure
+    service.singleton_class.remove_method(:delete)
+  end
+
+  test "marks the export failed and tells the owner when the retries after interrupted workers run out" do
+    job = TenantExportJob.new(@export)
+    job.exception_executions = { [ GoodJob::InterruptError ].to_s => 9 }
+    GoodJob::CurrentThread.execution_interrupted = Time.current
+
+    assert_emails 1 do
+      assert_raises(GoodJob::InterruptError) { job.perform_now }
+    end
+
+    assert @export.reload.failed?
+    assert_equal I18n.t("tenant_export_mailer.failed.subject", locale: :sk), ActionMailer::Base.deliveries.last.subject
+  ensure
+    GoodJob::CurrentThread.execution_interrupted = nil
+  end
+
   test "finishes without an e-mail when the requesting user was deleted" do
     @export.update!(requested_by: nil)
 

@@ -55,6 +55,36 @@ class TenantExportsTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("tenants.exports.create.in_progress"), flash[:alert]
   end
 
+  test "an export whose job cannot be queued is not left pending" do
+    { RuntimeError => -> { raise "queue down" }, ActiveJob::EnqueueError => -> { false } }.each do |error, enqueue|
+      TenantExportJob.singleton_class.define_method(:perform_later) { |*| enqueue.call }
+      sign_in @owner # a request that raised has set no session cookie
+
+      assert_raises(error) { post tenant_exports_path }
+
+      assert_not @tenant.exports.exists?
+    ensure
+      TenantExportJob.singleton_class.remove_method(:perform_later)
+    end
+  end
+
+  test "a request whose previous export cannot be expired leaves both exports as they were" do
+    previous = ready_export
+    TenantExport.alias_method(:original_expire!, :expire!)
+    TenantExport.define_method(:expire!) { raise "storage down" }
+    sign_in @owner
+
+    assert_raises(RuntimeError) { post tenant_exports_path }
+
+    assert_equal [ previous ], @tenant.exports.to_a
+    assert previous.reload.ready?
+    assert previous.parts.attached?
+    assert_no_enqueued_jobs only: TenantExportJob
+  ensure
+    TenantExport.alias_method(:expire!, :original_expire!)
+    TenantExport.remove_method(:original_expire!)
+  end
+
   test "a new export deletes the files of the previous one" do
     previous = ready_export
     blobs = [ previous.parts.first.blob, previous.overview.blob ]

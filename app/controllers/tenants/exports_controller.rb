@@ -15,11 +15,8 @@ class Tenants::ExportsController < ApplicationController
     authorize @tenant, :export?
     return redirect_in_progress if @tenant.exports.in_progress.exists?
 
-    export = create_pending_export
-    return redirect_in_progress unless export
+    return redirect_in_progress unless request_export
 
-    @tenant.exports.ready.find_each(&:expire!)
-    TenantExportJob.perform_later(export)
     redirect_to tenant_settings_path, notice: t(".success")
   end
 
@@ -37,10 +34,16 @@ class Tenants::ExportsController < ApplicationController
     @tenant = current_tenant
   end
 
-  # The unique index allows one export in progress per tenant; a double click that passed the check above fails
-  # here. The savepoint keeps a surrounding transaction usable after the failed INSERT.
-  def create_pending_export
-    TenantExport.transaction(requires_new: true) { @tenant.exports.create!(requested_by: current_user) }
+  # The new export, the expiry of the previous one and the job are saved together (GoodJob keeps its jobs in the
+  # same database), so an error leaves no pending export without a job. The unique index allows one export in
+  # progress per tenant; a double click that passed the check above fails here. The savepoint keeps a surrounding
+  # transaction usable after the failed INSERT.
+  def request_export
+    TenantExport.transaction(requires_new: true) do
+      export = @tenant.exports.create!(requested_by: current_user)
+      @tenant.exports.ready.find_each(&:expire!)
+      TenantExportJob.perform_later(export) or raise ActiveJob::EnqueueError, "TenantExportJob for export #{export.id} was not enqueued"
+    end
   rescue ActiveRecord::RecordNotUnique
     nil
   end

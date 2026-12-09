@@ -9,8 +9,17 @@ class TenantExportJob < ApplicationJob
   good_job_concurrency_rule label: "tenant_export", apply_label: true, perform_limit: 1
   retry_on GoodJob::InterruptError, wait: 0, attempts: 10
 
+  # A job that ends without finishing its export (the retries after interrupted workers ran out, or an error escaped
+  # perform) fails the export, so it does not block the next one. Jobs discarded or deleted in the GoodJob dashboard
+  # never get here; TenantExportsCleanupJob fails their exports.
+  after_discard do |job|
+    export = job.arguments.first
+    export = TenantExport.find_by(id: export.id) if export.is_a?(TenantExport)
+    export.fail! if export&.in_progress?
+  end
+
   def perform(export)
-    return unless export.pending? || export.processing?
+    return unless export.in_progress?
 
     begin
       export.update!(status: :processing, started_at: export.started_at || Time.current)
@@ -19,29 +28,16 @@ class TenantExportJob < ApplicationJob
       export.update!(status: :ready, finished_at: finished_at, expires_at: finished_at + TenantExport::RETENTION)
     rescue StandardError => error
       Rails.error.report(error)
-      fail_export(export)
+      export.fail!
       return
     end
 
-    notify(export, :ready)
+    export.notify_requester(:ready)
   end
 
   private
 
   def pack(export)
     TenantExportPacker.new(export).call
-  end
-
-  def fail_export(export)
-    export.parts.purge
-    export.overview.purge
-    export.update!(status: :failed)
-    notify(export, :failed)
-  end
-
-  def notify(export, mail)
-    TenantExportMailer.with(export: export).public_send(mail).deliver_later if export.requested_by
-  rescue StandardError => error
-    Rails.error.report(error) # the export itself is done, so a mail problem must not undo it
   end
 end

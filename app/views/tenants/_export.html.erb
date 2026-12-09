@@ -1,6 +1,6 @@
 <%# locals: (tenant:, export:) %>
 <% exportable = policy(tenant).export? %>
-<% in_progress = export.present? && (export.pending? || export.processing?) %>
+<% in_progress = export&.in_progress? %>
 <% downloadable = export&.downloadable? %>
 <section id="organization-export" aria-labelledby="organization-export-title" class="mt-10 rounded-md border border-gray-200 bg-white overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-100">

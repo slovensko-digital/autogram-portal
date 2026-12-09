@@ -59,6 +59,40 @@ class TenantExport < ApplicationRecord
     ready? && expires_at.present? && expires_at.future?
   end
 
+  def in_progress?
+    pending? || processing?
+  end
+
+  # Whether a TenantExportJob for this export still waits (e.g. behind the limit of one export packed at a time) or
+  # runs. GoodJob keeps its jobs in the same database, with the export as a GlobalID among their arguments.
+  def job_unfinished?
+    GoodJob::Job.unfinished.job_class(TenantExportJob.name)
+      .where("serialized_params -> 'arguments' @> ?::jsonb", [ { "_aj_globalid" => to_global_id.to_s } ].to_json)
+      .exists?
+  end
+
+  # Marks the export failed first, so it stops blocking a new export even when deleting its files fails too (e.g. in
+  # the storage outage that failed it), then leaves deleting the files to jobs and tells the owner who requested it.
+  def fail!
+    update_columns(status: "failed", updated_at: Time.current)
+    reload # forgets the attachment changes of a part that could not be saved
+    begin
+      parts.purge_later
+      overview.purge_later
+    rescue StandardError => error
+      Rails.error.report(error)
+    end
+    notify_requester(:failed)
+  end
+
+  # E-mails the owner who requested the export (+mail+ is :ready or :failed). A mail that cannot be queued is only
+  # reported: the export itself is done.
+  def notify_requester(mail)
+    TenantExportMailer.with(export: self).public_send(mail).deliver_later if requested_by
+  rescue StandardError => error
+    Rails.error.report(error)
+  end
+
   # Detaches the files at once and leaves deleting them from the storage to jobs, so a request that expires the
   # previous export does not wait on deleting its parts.
   def expire!
