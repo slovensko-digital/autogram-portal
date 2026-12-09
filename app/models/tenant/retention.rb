@@ -13,7 +13,7 @@ module Tenant::Retention
   def retention_cutoff(at: Time.current)
     retention = limits.retention
     return unless retention
-    return if plan_changed_at && retention_grace_ends_at > at
+    return if in_plan_change_grace?(at: at)
 
     at - retention
   end
@@ -25,6 +25,10 @@ module Tenant::Retention
     return unless retention
 
     [ created_at + retention, (retention_grace_ends_at if plan_changed_at) ].compact.max
+  end
+
+  def in_plan_change_grace?(at: Time.current)
+    plan_changed_at.present? && retention_grace_ends_at > at
   end
 
   private

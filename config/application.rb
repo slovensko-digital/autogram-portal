@@ -33,6 +33,8 @@ module AutogramPortal
     config.action_dispatch.rescue_responses["Pundit::NotAuthorizedError"] = :forbidden
     # Error pages are rendered by ErrorsController (translated, with a link back to the portal).
     config.exceptions_app = routes
+    # A presigned URL works for anyone who has it.
+    config.filter_redirect << /X-Amz-Signature/
 
     config.active_job.queue_adapter = :good_job
     config.good_job.enable_cron = true
@@ -57,6 +59,10 @@ module AutogramPortal
       delete_expired_api_token_uses: {
         cron: "every hour",
         class: "ApiTokenUsesCleanupJob"
+      },
+      delete_expired_tenant_exports: {
+        cron: "every hour",
+        class: "TenantExportsCleanupJob"
       }
     }
   end

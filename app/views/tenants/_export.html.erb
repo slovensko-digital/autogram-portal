@@ -1,0 +1,57 @@
+<%# locals: (tenant:, export:) %>
+<% exportable = policy(tenant).export? %>
+<% in_progress = export&.in_progress? %>
+<% downloadable = export&.downloadable? %>
+<section id="organization-export" aria-labelledby="organization-export-title" class="mt-10 rounded-md border border-gray-200 bg-white overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-100">
+    <h3 id="organization-export-title" class="text-xl font-semibold text-gray-900"><%= t('.title') %></h3>
+    <p class="mt-1 text-sm text-gray-500"><%= t('.intro', count: TenantExport::RETENTION.in_days.to_i) %></p>
+  </div>
+
+  <% if downloadable %>
+    <div class="px-5 py-4 border-b border-gray-100 text-sm text-gray-600 space-y-1">
+      <% if export.finished_at %>
+        <p><%= t('.finished_at', time: export_time(export.finished_at)) %></p>
+      <% end %>
+      <p class="font-medium text-gray-900"><%= t('.available_until', time: export_time(export.expires_at)) %></p>
+    </div>
+    <ul role="list" class="divide-y divide-gray-100">
+      <% [ *export.parts_attachments.includes(:blob).order(:id), export.overview_attachment ].compact.each do |file| %>
+        <li class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-gray-900"><%= file.filename %></p>
+            <p class="text-xs text-gray-500"><%= number_to_human_size(file.blob.byte_size) %></p>
+          </div>
+          <%= link_to download_tenant_export_path(export, attachment_id: file.id), data: { turbo: false },
+                class: "btn btn-second-primary w-full sm:w-auto" do %>
+            <%= t('.download') %><span class="sr-only">: <%= file.filename %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <% if policy(tenant).destroy_export? %>
+      <div class="px-5 py-6 border-t border-gray-100">
+        <p class="text-sm text-gray-600"><%= t('.delete_hint') %></p>
+        <%= button_to t('.delete'), tenant_export_path(export), method: :delete,
+              form: { data: { turbo_confirm: t('.delete_confirm') } },
+              class: "btn btn-danger-secondary mt-4 w-full md:w-auto" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <% if in_progress %>
+    <div class="px-5 py-6">
+      <p class="text-sm text-gray-700"><%= t('.in_progress') %></p>
+    </div>
+  <% elsif exportable && !downloadable %>
+    <div class="px-5 py-6">
+      <% if export&.failed? %>
+        <p class="mb-3 text-sm font-medium text-red-700"><%= t('.failed') %></p>
+      <% end %>
+      <% storage_bytes = tenant.storage_bytes %>
+      <% parts = [ (storage_bytes.to_f / TenantExport.part_size).ceil, 1 ].max %>
+      <p class="text-sm text-gray-600"><%= t('.estimate', size: number_to_human_size(storage_bytes), count: parts) %></p>
+      <%= button_to t('.request'), tenant_exports_path, class: "btn btn-primary mt-4 w-full md:w-auto" %>
+    </div>
+  <% end %>
+</section>

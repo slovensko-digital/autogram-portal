@@ -1,0 +1,3 @@
+<%= render "mailer/badge", label: t(".badge"), tone: :green %>
+<%= render "mailer/heading", title: t(".title"), message: [ t(".message", tenant: @tenant_name, expires_at: export_time(@export.expires_at)), t(".hint") ] %>
+<%= render "mailer/button", label: t(".download"), url: @url %>

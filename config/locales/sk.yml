@@ -2476,11 +2476,14 @@ sk:
           members:
             label: "Členovia"
             description: "Vlastník pozve člena zadaním e-mailu a roly (Člen alebo Vlastník) a môže členov odstrániť. Pozvaný dostane e-mail, a ak ešte nemá účet, vytvorí sa mu. Plán Basic umožňuje iba jedného používateľa."
+          export:
+            label: "Export dokumentov"
+            description: "Vlastník organizácie s plánom PRO (alebo počas odkladnej lehoty po skončení plánu PRO) môže pripraviť export všetkých dokumentov organizácie: originálov, všetkých podpísaných verzií, dôkazov o podpisoch a prehľadu prehlad.csv, kto čo a kedy podpísal. Export sa pripravuje na pozadí ako ZIP súbory, predvolene po približne 500 MB, a vlastník, ktorý ho vyžiadal, dostane e-mail. Časti si môžete stiahnuť v nastaveniach organizácie 2 dni, potom sa odstránia. Kým je export na stiahnutie, nový pripraviť nemožno; pripravený export však môžete kedykoľvek zmazať a pripraviť nový."
           leave:
             label: "Opustiť organizáciu"
             description: "Ak ste členom viacerých organizácií, organizáciu môžete opustiť. Posledný vlastník ju opustiť nemôže."
-        organization_screenshot_caption: "Nastavenia organizácie s plánom PRO"
-        organization_screenshot_alt: "Sekcia Organizácia s označením Plán PRO, poľami Názov organizácie a Verejný kľúč API tokenu, Využitím plánu, zoznamom členov s rolami Vlastník a Člen a formulárom Pozvať člena"
+        organization_screenshot_caption: "Nastavenia organizácie s plánom PRO vrátane exportu dokumentov"
+        organization_screenshot_alt: "Sekcia Organizácia s označením Plán PRO, poľami Názov organizácie a Verejný kľúč API tokenu, Využitím plánu, sekciou Export dokumentov s odhadom počtu častí a tlačidlom Pripraviť export, zoznamom členov s rolami Vlastník a Člen a formulárom Pozvať člena"
       federation:
         title: "Federácia medzi portálmi"
         intro: "Autogram Portal dokáže odovzdávať požiadavky na podpis medzi inštanciami portálu. Pôvodný portál zostáva vlastníkom balíka, zatiaľ čo domáci portál adresáta pomáha s lokálnym prihlásením a prevzatím požiadavky."
@@ -2928,7 +2931,56 @@ sk:
         email_missing: "Zadajte e-mail používateľa"
       destroy:
         success: "Používateľ %{email} bol odstránený z organizácie"
+    export:
+      title: "Export dokumentov"
+      intro:
+        one: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} deň."
+        few: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} dni."
+        other: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} dní."
+      estimate:
+        one: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} časť."
+        few: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} časti."
+        other: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} častí."
+      request: "Pripraviť export"
+      delete: "Zmazať export"
+      delete_confirm: "Zmazať všetky súbory exportu? Nový export potom môžete pripraviť znova."
+      delete_hint: "Nový export môžete pripraviť po zmazaní tohto exportu alebo po uplynutí lehoty na stiahnutie."
+      in_progress: "Export sa pripravuje. Keď bude hotový, pošleme e-mail tomu, kto ho vyžiadal."
+      failed: "Export sa nepodaril. Skúste to znova."
+      finished_at: "Pripravený %{time}"
+      available_until: "Na stiahnutie do %{time}"
+      download: "Stiahnuť"
+    exports:
+      create:
+        success: "Export sa začal pripravovať. Keď bude hotový, pošleme vám e-mail."
+        in_progress: "Export organizácie sa už pripravuje. Počkajte, kým bude hotový."
+        ready_exists: "Organizácia už má export na stiahnutie. Nový môžete pripraviť po jeho zmazaní."
+      destroy:
+        success: "Export bol zmazaný."
 
+  tenant_exports:
+    overview:
+      columns:
+        bundle_name: Balík
+        bundle_uuid: UUID balíka
+        contract_uuid: UUID zmluvy
+        created_at: Vytvorené
+        author_email: E-mail autora
+        folder: Priečinok
+        part: Časť
+        documents: Dokumenty
+        signer_name: Podpisovateľ
+        signer_email: E-mail podpisovateľa
+        state: Stav
+        signed_at: Podpísané
+        signing_method: Spôsob podpisu
+        missing_files: Chýbajúce súbory
+      states:
+        signed: podpísaný
+        declined: odmietnutý
+        superseded: nahradený
+        withdrawn: stiahnutý
+        awaiting: čaká na podpis
   tenant_mailer:
     invitation:
       subject: "Pozvánka do organizácie %{tenant} v Autogram Portali"
@@ -2937,6 +2989,21 @@ sk:
       message: "Boli ste pridaný do organizácie %{tenant} v Autogram Portali. Získate prístup k jej dokumentom a balíkom na podpis."
       accept: "Prijať pozvánku"
       open_portal: "Otvoriť Autogram Portal"
+
+  tenant_export_mailer:
+    ready:
+      subject: "Export dokumentov je pripravený"
+      badge: "Export pripravený"
+      title: "Export dokumentov je pripravený"
+      message: "Export dokumentov organizácie %{tenant} je pripravený. Jeho časti si môžete stiahnuť do %{expires_at}, potom sa odstránia."
+      hint: "Časti nájdete v nastaveniach organizácie."
+      download: "Stiahnuť export"
+    failed:
+      subject: "Export dokumentov sa nepodaril"
+      badge: "Export zlyhal"
+      title: "Export dokumentov sa nepodaril"
+      message: "Export dokumentov organizácie %{tenant} sa nepodarilo dokončiť. Skúste ho spustiť znova v nastaveniach organizácie."
+      retry: "Otvoriť nastavenia organizácie"
 
   terms_change_mailer:
     notice:

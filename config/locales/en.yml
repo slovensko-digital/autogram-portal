@@ -2541,11 +2541,14 @@ en:
           members:
             label: "Members"
             description: "An owner invites a member by entering their email and role (Member or Owner) and can remove members. The invited person receives an email, and an account is created for them if they do not have one yet. The Basic plan allows only one user."
+          export:
+            label: "Document export"
+            description: "The owner of a PRO organization (or of one during the grace period after it left PRO) can prepare an export of all the organization's documents: originals, all signed versions, signature evidence and the overview prehlad.csv of who signed what and when. The export is prepared in the background as ZIP files of about 500 MB each by default, and the owner who requested it receives an email. The parts can be downloaded in the organization settings for 2 days, then they are deleted. While an export is available for download, no new one can be prepared; you can delete the ready export at any time and prepare a new one."
           leave:
             label: "Leave organization"
             description: "If you are a member of several organizations, you can leave one. The last owner cannot leave."
-        organization_screenshot_caption: "Settings of a PRO organization"
-        organization_screenshot_alt: "The Organization section with the PRO plan badge, the Organization name and API token public key fields, Plan usage, the list of members with the Owner and Member roles and the Invite a member form"
+        organization_screenshot_caption: "Settings of a PRO organization, including the document export"
+        organization_screenshot_alt: "The Organization section with the PRO plan badge, the Organization name and API token public key fields, Plan usage, the Document export section with the estimated number of parts and the Prepare export button, the list of members with the Owner and Member roles and the Invite a member form"
       federation:
         title: "Federation Between Portals"
         intro: "Autogram Portal can hand signing requests between portal instances. The origin portal keeps ownership of the bundle, while the recipient's home portal helps with local sign-in and claiming the request."
@@ -2989,7 +2992,54 @@ en:
         email_missing: "Enter the user's email"
       destroy:
         success: "User %{email} was removed from the organization"
+    export:
+      title: "Document export"
+      intro:
+        one: "Download all documents of the organization with their versions, signature evidence and an overview of the signers as ZIP files. We prepare the export in the background and keep it for download for %{count} day."
+        other: "Download all documents of the organization with their versions, signature evidence and an overview of the signers as ZIP files. We prepare the export in the background and keep it for download for %{count} days."
+      estimate:
+        one: "The organization's documents take up %{size}; the export will have about %{count} part."
+        other: "The organization's documents take up %{size}; the export will have about %{count} parts."
+      request: "Prepare export"
+      delete: "Delete export"
+      delete_confirm: "Delete all files of the export? You can then prepare a new export."
+      delete_hint: "You can prepare a new export after deleting this one or once it is no longer available for download."
+      in_progress: "The export is being prepared. We will email whoever requested it when it is ready."
+      failed: "The export failed. Please try again."
+      finished_at: "Prepared on %{time}"
+      available_until: "Available for download until %{time}"
+      download: "Download"
+    exports:
+      create:
+        success: "The export is being prepared. We will email you when it is ready."
+        in_progress: "An export of the organization is already being prepared. Please wait until it is ready."
+        ready_exists: "The organization already has an export available for download. You can prepare a new one after deleting it."
+      destroy:
+        success: "The export was deleted."
 
+  tenant_exports:
+    overview:
+      columns:
+        bundle_name: Bundle
+        bundle_uuid: Bundle UUID
+        contract_uuid: Contract UUID
+        created_at: Created
+        author_email: Author e-mail
+        folder: Folder
+        part: Part
+        documents: Documents
+        signer_name: Signer
+        signer_email: Signer e-mail
+        state: State
+        signed_at: Signed at
+        signing_method: Signing method
+        missing_files: Missing files
+      states:
+        signed: signed
+        declined: declined
+        superseded: superseded
+        withdrawn: withdrawn
+        awaiting: awaiting signature
   tenant_mailer:
     invitation:
       subject: "Invitation to %{tenant} on Autogram Portal"
@@ -2998,6 +3048,21 @@ en:
       message: "You were added to the organization %{tenant} on Autogram Portal. You now have access to its documents and bundles for signing."
       accept: "Accept invitation"
       open_portal: "Open Autogram Portal"
+
+  tenant_export_mailer:
+    ready:
+      subject: "Your document export is ready"
+      badge: "Export ready"
+      title: "Your document export is ready"
+      message: "The export of the documents of %{tenant} is ready. You can download its parts until %{expires_at}, after which they are deleted."
+      hint: "You can find the parts in the organization settings."
+      download: "Download the export"
+    failed:
+      subject: "The document export failed"
+      badge: "Export failed"
+      title: "The document export failed"
+      message: "The export of the documents of %{tenant} could not be completed. Try starting it again in the organization settings."
+      retry: "Open organization settings"
 
   terms_change_mailer:
     notice:

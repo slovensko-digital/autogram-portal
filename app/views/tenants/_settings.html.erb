@@ -63,6 +63,13 @@
 
 <%= render "tenants/usage", tenant: tenant %>
 
+<% if tenant_policy.download_export? %>
+  <% latest_export = tenant.exports.order(:id).last %>
+  <% if tenant_policy.export? || latest_export&.downloadable? %>
+    <%= render "tenants/export", tenant: tenant, export: latest_export %>
+  <% end %>
+<% end %>
+
 <div class="mt-10 rounded-md border border-gray-200 bg-white overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-100">
     <h3 class="text-xl font-semibold text-gray-900"><%= t('.members') %></h3>

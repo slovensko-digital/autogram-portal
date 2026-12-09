@@ -17,6 +17,15 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "guide describes the export of organization documents" do
+    get docs_path
+    assert_response :success
+    assert_includes response.body, I18n.t("docs.index.account.organization_items.export.label")
+    assert_includes response.body, ERB::Util.html_escape(I18n.t("docs.index.account.organization_items.export.description"))
+    assert_includes I18n.t("docs.index.account.organization_items.export.description"), "PRO"
+    assert_includes I18n.t("docs.index.account.organization_items.export.description"), "2"
+  end
+
   private
 
   def with_federation_base_url(value)
