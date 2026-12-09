@@ -97,8 +97,8 @@ class TenantExportJobTest < ActiveJob::TestCase
   end
 
   test "retries after an interrupted worker without failing or purging the export" do
-    adapter = TenantExportJob.queue_adapter
-    TenantExportJob.queue_adapter = :test
+    adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test # on the base class, so TenantExportJob keeps inheriting it afterwards
     GoodJob::CurrentThread.execution_interrupted = Time.current
     assert_no_error_reported { TenantExportJob.perform_now(@export) }
 
@@ -109,6 +109,6 @@ class TenantExportJobTest < ActiveJob::TestCase
     assert_not @export.failed?
   ensure
     GoodJob::CurrentThread.execution_interrupted = nil
-    TenantExportJob.queue_adapter = adapter
+    ActiveJob::Base.queue_adapter = adapter
   end
 end

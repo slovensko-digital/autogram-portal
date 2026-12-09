@@ -39,11 +39,45 @@ class TenantPolicyTest < ActiveSupport::TestCase
   end
 
   test "ownership in another selected tenant does not grant management" do
+    @tenant.update!(plan: :pro)
     policy = tenant_policy(@owner, selected_tenant: tenants(:two))
 
     assert_not policy.update?
     assert_not policy.manage_memberships?
     assert_not policy.leave?
+    assert_not policy.export?
+    assert_not policy.download_export?
+  end
+
+  test "an owner of a PRO organization may request and download an export" do
+    @tenant.update!(plan: :pro)
+    policy = tenant_policy(@owner)
+
+    assert policy.export?
+    assert policy.download_export?
+  end
+
+  test "an owner of a Basic organization may export only during the grace period after leaving PRO" do
+    assert_not tenant_policy(@owner).export?, "a Basic organization that never had PRO"
+    assert tenant_policy(@owner).download_export?
+
+    @tenant.update!(plan: :pro)
+    @tenant.update!(plan: :basic)
+    assert tenant_policy(@owner).export?
+
+    travel PlanLimits.plan_change_grace + 1.minute do
+      assert_not tenant_policy(@owner).export?
+      assert tenant_policy(@owner).download_export?, "a ready export stays downloadable after the plan changes"
+    end
+  end
+
+  test "a member who is not the owner may neither request nor download an export" do
+    @tenant.update!(plan: :pro)
+    @tenant.memberships.create!(user: users(:two))
+    policy = tenant_policy(users(:two))
+
+    assert_not policy.export?
+    assert_not policy.download_export?
   end
 
   test "anonymous and missing tenant contexts grant no access" do
@@ -51,6 +85,7 @@ class TenantPolicyTest < ActiveSupport::TestCase
       assert_not policy.update?
       assert_not policy.manage_memberships?
       assert_not policy.leave?
+      assert_not policy.download_export?
     end
   end
 

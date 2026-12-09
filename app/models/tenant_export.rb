@@ -47,15 +47,23 @@ class TenantExport < ApplicationRecord
 
   scope :in_progress, -> { where(status: [ :pending, :processing ]) }
   scope :due_for_expiry, -> { ready.where(expires_at: ..Time.current) }
+  # Until the hourly cleanup marks it expired, a ready export past expires_at is no longer offered.
+  scope :downloadable, -> { ready.where("expires_at > ?", Time.current) }
 
   # Size of a ZIP part in bytes.
   def self.part_size
     Integer(ENV["TENANT_EXPORT_PART_MB"].presence || DEFAULT_PART_MB).megabytes
   end
 
+  def downloadable?
+    ready? && expires_at.present? && expires_at.future?
+  end
+
+  # Detaches the files at once and leaves deleting them from the storage to jobs, so a request that expires the
+  # previous export does not wait on deleting its parts.
   def expire!
-    parts.purge
-    overview.purge
+    parts.purge_later
+    overview.purge_later
     update!(status: :expired)
   end
 

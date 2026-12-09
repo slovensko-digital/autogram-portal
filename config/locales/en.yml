@@ -2989,6 +2989,25 @@ en:
         email_missing: "Enter the user's email"
       destroy:
         success: "User %{email} was removed from the organization"
+    export:
+      title: "Document export"
+      intro:
+        one: "Download all documents of the organization with their versions, signature evidence and an overview of the signers as ZIP files. We prepare the export in the background and keep it for download for %{count} day."
+        other: "Download all documents of the organization with their versions, signature evidence and an overview of the signers as ZIP files. We prepare the export in the background and keep it for download for %{count} days."
+      estimate:
+        one: "The organization's documents take up %{size}; the export will have about %{count} part."
+        other: "The organization's documents take up %{size}; the export will have about %{count} parts."
+      request: "Prepare export"
+      replace_confirm: "A new export deletes the files of this export. Continue?"
+      in_progress: "The export is being prepared. We will email you when it is ready."
+      failed: "The export failed. Please try again."
+      finished_at: "Prepared on %{time}"
+      available_until: "Available for download until %{time}"
+      download: "Download"
+    exports:
+      create:
+        success: "The export is being prepared. We will email you when it is ready."
+        in_progress: "An export of the organization is already being prepared. Please wait until it is ready."
 
   tenant_exports:
     overview:

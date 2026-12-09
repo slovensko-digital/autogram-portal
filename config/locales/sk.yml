@@ -2928,6 +2928,27 @@ sk:
         email_missing: "Zadajte e-mail používateľa"
       destroy:
         success: "Používateľ %{email} bol odstránený z organizácie"
+    export:
+      title: "Export dokumentov"
+      intro:
+        one: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} deň."
+        few: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} dni."
+        other: "Všetky dokumenty organizácie s ich verziami, dôkazmi o podpise a prehľadom podpisovateľov si môžete stiahnuť ako ZIP súbory. Export pripravíme na pozadí a bude na stiahnutie %{count} dní."
+      estimate:
+        one: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} časť."
+        few: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} časti."
+        other: "Dokumenty organizácie zaberajú %{size}, export bude mať približne %{count} častí."
+      request: "Pripraviť export"
+      replace_confirm: "Nový export odstráni súbory tohto exportu. Pokračovať?"
+      in_progress: "Export sa pripravuje. Keď bude hotový, pošleme vám e-mail."
+      failed: "Export sa nepodaril. Skúste to znova."
+      finished_at: "Pripravený %{time}"
+      available_until: "Na stiahnutie do %{time}"
+      download: "Stiahnuť"
+    exports:
+      create:
+        success: "Export sa začal pripravovať. Keď bude hotový, pošleme vám e-mail."
+        in_progress: "Export organizácie sa už pripravuje. Počkajte, kým bude hotový."
 
   tenant_exports:
     overview:

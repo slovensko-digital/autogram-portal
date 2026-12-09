@@ -33,6 +33,8 @@ require "test_helper"
 #  fk_rails_...  (tenant_id => tenants.id)
 #
 class TenantExportTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   test "a tenant has at most one export in progress" do
     tenant = tenants(:one)
     tenant.exports.create!(requested_by: users(:one))
@@ -68,18 +70,37 @@ class TenantExportTest < ActiveSupport::TestCase
     assert_equal [ pending ], TenantExport.in_progress.to_a
   end
 
-  test "expire! purges the files and marks the export expired" do
+  test "an export can be downloaded while it is ready and has not expired" do
+    tenant = tenants(:one)
+    current = tenant.exports.create!(status: :ready, expires_at: 1.day.from_now)
+    past = tenant.exports.create!(status: :ready, expires_at: 1.minute.ago)
+    failed = tenant.exports.create!(status: :failed, expires_at: 1.day.from_now)
+
+    assert_equal [ current ], TenantExport.downloadable.to_a
+    assert current.downloadable?
+    assert_not past.downloadable?
+    assert_not failed.downloadable?
+    assert_not tenant.exports.create!.downloadable?
+  end
+
+  test "expire! detaches the files at once, leaves deleting them to a job and marks the export expired" do
+    previous_adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
     export = tenants(:one).exports.create!(status: :ready)
     export.parts.attach(io: StringIO.new("zip"), filename: "part-1.zip", content_type: "application/zip")
     export.overview.attach(io: StringIO.new("csv"), filename: "overview.csv", content_type: "text/csv")
-    assert export.parts.attached?
-    assert export.overview.attached?
+    blobs = [ export.parts.first.blob, export.overview.blob ]
 
-    export.expire!
+    assert_enqueued_jobs 2, only: ActiveStorage::PurgeJob do
+      export.expire!
+    end
 
     export.reload
     assert export.expired?
     assert_not export.parts.attached?
     assert_not export.overview.attached?
+    blobs.each { |blob| assert_enqueued_with(job: ActiveStorage::PurgeJob, args: [ blob ]) }
+  ensure
+    ActiveJob::Base.queue_adapter = previous_adapter
   end
 end

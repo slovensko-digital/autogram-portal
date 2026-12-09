@@ -64,6 +64,9 @@ Rails.application.routes.draw do
     resource :tenant, only: [ :update ] do
       post :leave
       resources :memberships, only: [ :create, :destroy ], controller: "tenants/memberships"
+      resources :exports, only: [ :create ], controller: "tenants/exports" do
+        get "files/:attachment_id", on: :member, action: :download, as: :download
+      end
     end
 
     resources :contracts, only: [ :index ]

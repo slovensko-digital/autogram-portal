@@ -11,6 +11,16 @@ class TenantPolicy < ApplicationPolicy
     update? && record.api_enabled?
   end
 
+  # PRO organizations, and Basic ones during the grace period after leaving PRO, may export their documents.
+  def export?
+    update? && record.documents_exportable?
+  end
+
+  # A ready export stays downloadable until it expires, whatever the plan.
+  def download_export?
+    update?
+  end
+
   def leave?
     selected_tenant? && context.user.member_of?(record)
   end
