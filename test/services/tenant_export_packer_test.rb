@@ -71,6 +71,53 @@ class TenantExportPackerTest < ActiveSupport::TestCase
     assert_equal data[:standalone].id, export.packed_contract_id
   end
 
+  test "fills a part with as many contracts as fit and counts the files without downloading the parts again" do
+    data = build_export_tenant
+    whole = data[:tenant].exports.create!(requested_by: users(:one))
+    TenantExportPacker.new(whole).call
+    bundle_folder = TenantExportPacker::Paths.contract_folder(data[:first]).split("/").first
+    bundle_bytes = zip_entries(whole.reload.parts.sole).sum { |path, content| path.start_with?("#{bundle_folder}/") ? content.bytesize : 0 }
+    whole.update!(status: :ready)
+    export = data[:tenant].exports.create!(requested_by: users(:one))
+    downloaded = []
+    subscriber = ActiveSupport::Notifications.subscribe(/\Aservice_(streaming_)?download(_chunk)?\.active_storage\z/) do |event|
+      downloaded << event.payload[:key]
+    end
+
+    TenantExportPacker.new(export, part_size: bundle_bytes).call
+
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+    export.reload
+    parts = export.parts.sort_by { |part| part.filename.to_s }
+    assert_equal 2, parts.size
+    assert_empty downloaded & parts.map(&:key)
+    first, last = parts.map { |part| zip_entries(part) }
+    assert first.keys.all? { |path| path.start_with?("#{bundle_folder}/") }
+    assert first.key?("#{TenantExportPacker::Paths.contract_folder(data[:second])}/originaly/príloha č. 1.pdf")
+    assert last.key?("#{TenantExportPacker::Paths.contract_folder(data[:standalone])}/originaly/faktúra.pdf")
+    assert_equal data.values_at(:second, :standalone).map(&:id), export.part_last_contract_ids
+    assert_equal first.size + last.size - 1, export.files_count
+    assert_equal whole.files_count, export.files_count
+    assert_equal parts.sum(&:byte_size), export.byte_size
+  end
+
+  test "a finished export packed again keeps its parts and counts" do
+    data = build_export_tenant
+    export = data[:tenant].exports.create!(requested_by: users(:one))
+    TenantExportPacker.new(export, part_size: 1).call
+    export.reload
+    finished = export.slice(:part_last_contract_ids, :packed_contract_id, :files_count, :contracts_count, :byte_size)
+    blob_ids = export.parts.map(&:blob_id).sort
+    overview_blob_id = export.overview.blob_id
+
+    TenantExportPacker.new(TenantExport.find(export.id), part_size: 1).call
+
+    export.reload
+    assert_equal blob_ids, export.parts.map(&:blob_id).sort
+    assert_equal overview_blob_id, export.overview.blob_id
+    assert_equal finished, export.slice(*finished.keys)
+  end
+
   test "lists a file missing in the storage and packs the rest" do
     data = build_export_tenant
     blob = data[:first].documents.first.blob.blob
@@ -84,6 +131,7 @@ class TenantExportPackerTest < ActiveSupport::TestCase
     entries = zip_entries(export.reload.parts.sole)
     assert_equal [ { "contract_id" => data[:first].id, "path" => missing_path } ], export.missing_files
     assert_not entries.key?(missing_path)
+    assert_equal entries.size - 1, export.files_count
     assert entries.key?("#{folder}/verzie/v1-signing-#{data[:v1].filename}")
     assert entries.key?(TenantExportPacker::Paths.contract_folder(data[:standalone]) + "/originaly/faktúra.pdf")
   end

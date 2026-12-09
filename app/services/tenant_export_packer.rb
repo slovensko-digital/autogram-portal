@@ -3,7 +3,9 @@
 #
 # Parts split only between contracts: a part is finished when the next contract would make it larger than the part
 # size, so a contract larger than the part size gets a part of its own. Each finished part is attached together
-# with the cursor (the last contract packed), so an interrupted export resumes after its last finished part.
+# with the cursor (the last contract packed) and the count of its files, so an interrupted export resumes after its
+# last finished part. The closing part is attached together with the overview, so an export interrupted after it is
+# not packed again.
 class TenantExportPacker
   BATCH_SIZE = 100
   OVERVIEW_PATH = "prehlad.csv".freeze
@@ -22,6 +24,8 @@ class TenantExportPacker
   end
 
   def call
+    return export if export.overview.attached?
+
     Dir.mktmpdir("tenant-export") do |dir|
       @dir = dir
       pack_contracts
@@ -49,33 +53,19 @@ class TenantExportPacker
     csv = overview_csv
     put_next_entry(OVERVIEW_PATH)
     @zip.write(csv)
-    finish_part
-    attach_overview(csv)
-    export.update!(contracts_count: contracts.count, files_count: files_count, byte_size: export.parts.sum { |part| part.blob.byte_size })
-  end
-
-  # The entries of all parts except the overview.
-  def files_count
-    export.parts.sum do |part|
-      part.blob.open { |file| Zip::File.open(file.path) { |zip| zip.entries.count { |entry| entry.name != OVERVIEW_PATH } } }
-    end
+    finish_part(overview_csv: csv)
   end
 
   def pack_archive_records
     ContractValidationRecord.where(tenant: export.tenant, contract_id: nil).order(:id).each do |record|
       path = "archiv/#{Paths.safe_name("#{record.created_at.to_date.iso8601} #{record.filename} (#{record.id}).json")}"
-      put_next_entry(path)
-      @zip.write(validation_json(record))
+      write_content(path, validation_json(record))
     end
   end
 
   def overview_csv
     locale = export.requested_by&.locale.presence || I18n.default_locale
     Overview.new(export, locale:, missing_files: export.missing_files + @part_missing_files, archive_part: export.parts.count + 1).to_csv
-  end
-
-  def attach_overview(csv)
-    export.overview.attach(io: StringIO.new(csv), filename: OVERVIEW_PATH, content_type: "text/csv")
   end
 
   def contracts
@@ -161,31 +151,49 @@ class TenantExportPacker
     @part_bytes = 0
     @part_last_contract_id = nil
     @part_missing_files = []
+    @part_files = 0
   end
 
-  # The part, the cursor and the part's missing files are saved together, so a resumed export never packs the
-  # contracts of a finished part again.
-  def finish_part
+  # The part, the cursor, the part's missing files and the count of its files are saved together, so a resumed export
+  # never packs the contracts of a finished part again. The closing part also brings the overview and the totals.
+  def finish_part(overview_csv: nil)
     @zip.close
     @zip = nil
-    blob = File.open(@part_path, "rb") do |file|
-      ActiveStorage::Blob.create_and_upload!(io: file, filename: File.basename(@part_path), content_type: "application/zip", identify: false)
-    end
+    blob = upload(@part_path)
     File.delete(@part_path)
+    parts = export.parts.blobs + [ blob ]
 
-    export.update!(
-      parts: export.parts.blobs + [ blob ],
+    attributes = {
+      parts: parts,
       packed_contract_id: @part_last_contract_id || export.packed_contract_id,
       part_last_contract_ids: export.part_last_contract_ids + [ @part_last_contract_id ].compact,
-      missing_files: export.missing_files + @part_missing_files
-    )
+      missing_files: export.missing_files + @part_missing_files,
+      files_count: export.files_count.to_i + @part_files
+    }
+    if overview_csv
+      attributes[:overview] = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(overview_csv), filename: OVERVIEW_PATH, content_type: "text/csv", identify: false)
+      attributes[:contracts_count] = contracts.count
+      attributes[:byte_size] = parts.sum(&:byte_size)
+    end
+    export.update!(attributes)
+  end
+
+  def upload(path)
+    File.open(path, "rb") do |file|
+      ActiveStorage::Blob.create_and_upload!(io: file, filename: File.basename(path), content_type: "application/zip", identify: false)
+    end
   end
 
   def write_entry(contract, entry)
     return write_blob(contract, entry) if entry.blob
 
-    put_next_entry(entry.path)
-    @zip.write(entry.content)
+    write_content(entry.path, entry.content)
+  end
+
+  def write_content(path, content)
+    put_next_entry(path)
+    @zip.write(content)
+    @part_files += 1
   end
 
   # The entry starts with the first chunk, so a file missing in the storage leaves no empty entry behind.
@@ -197,6 +205,7 @@ class TenantExportPacker
       @zip.write(chunk)
     end
     put_next_entry(entry.path) unless started
+    @part_files += 1
   rescue ActiveStorage::FileNotFoundError
     @part_missing_files << { "contract_id" => contract.id, "path" => entry.path }
   end
