@@ -57,6 +57,10 @@ module AutogramPortal
       delete_expired_api_token_uses: {
         cron: "every hour",
         class: "ApiTokenUsesCleanupJob"
+      },
+      delete_expired_tenant_exports: {
+        cron: "every hour",
+        class: "TenantExportsCleanupJob"
       }
     }
   end
