@@ -94,7 +94,7 @@ en:
     must_accept_to_register: "You must accept the terms and privacy policy to create an account."
     please_accept_updated_policies: "Please review and accept the updated policies to continue."
     accepted: "Thank you for accepting the updated policies."
-    google_sign_in_failed: "There was a problem signing you in through Google. Please register or try signing in later."
+    oauth_sign_in_failed: "There was a problem signing you in through %{provider}. Please register or try signing in later."
     must_accept: "You must accept the policies to continue."
     new:
       title: "Updated policies"
@@ -257,6 +257,8 @@ en:
         unknown: "Unknown signature format"
 
   devise:
+    omniauth_callbacks:
+      unverified_email: "This %{kind} account did not provide a verified email address, so it cannot be used to sign in to Autogram Portal. Please sign in another way."
     captcha:
       captcha_label: "I'm not a robot"
       captcha_verified: "Verified"

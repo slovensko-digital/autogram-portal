@@ -65,7 +65,7 @@ sk:
     must_accept_to_register: "Pre vytvorenie účtu musíte prijať podmienky a zásady ochrany súkromia."
     please_accept_updated_policies: "Prosím, prečítajte si a prijmite aktualizované zásady."
     accepted: "Ďakujeme za prijatie aktualizovaných zásad."
-    google_sign_in_failed: "Pri prihlasovaní cez Google nastala chyba. Zaregistrujte sa alebo to skúste neskôr."
+    oauth_sign_in_failed: "Pri prihlasovaní cez %{provider} nastala chyba. Zaregistrujte sa alebo to skúste neskôr."
     must_accept: "Pre pokračovanie musíte prijať zásady."
     new:
       title: "Aktualizované podmienky používania"
@@ -222,6 +222,8 @@ sk:
         withdrawn: "Stiahnuté"
 
   devise:
+    omniauth_callbacks:
+      unverified_email: "Účet %{kind} neposkytol overenú e-mailovú adresu, preto sa ním do Autogram Portalu prihlásiť nedá. Prihláste sa iným spôsobom."
     sessions:
       new:
         sign_in: "Prihlásiť sa"
