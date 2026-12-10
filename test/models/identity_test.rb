@@ -22,7 +22,8 @@
 require "test_helper"
 
 class IdentityTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  test "names providers for people" do
+    assert_equal "Microsoft", Identity.provider_name("entra_id")
+    assert_equal "Google", Identity.provider_name(:google_oauth2)
+  end
 end

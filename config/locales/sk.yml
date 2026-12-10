@@ -227,15 +227,11 @@ sk:
         sign_in: "Prihlásiť sa"
         sign_in_subtitle: "Prihláste sa do svojho účtu."
         email: "E-mail"
-        or_continue_with: "Alebo pokračovať s"
-        sign_in_with_google: "Pokračovať cez Google"
     registrations:
       staging_signup_domain: "Na testovacom prostredí sa môžu registrovať len e-mailové adresy %{addresses}. Účet si vytvorte na ostrom Autogram Portali."
       new:
         sign_up: "Registrovať sa"
         subtitle: "Vytvorte si nový účet."
-        or_continue_with: "Alebo pokračovať s"
-        sign_up_with_google: "Pokračovať cez Google"
         staging_notice_html: "Toto je testovacie prostredie a registrovať sa tu môžu len e-mailové adresy %{addresses}. Účet na ostrom Autogram Portali si vytvoríte na %{link}."
       edit:
         delete_confirmation_hint: "Tlačidlo Zmazať účet sa sprístupní po napísaní frázy."
@@ -304,6 +300,10 @@ sk:
         captcha_verifying: "Overujem…"
         captcha_wait: "Čakajte prosím…"
         captcha_error: "Overenie zlyhalo. Skúste to znova."
+      oauth_buttons:
+        google_oauth2: "Pokračovať cez Google"
+        entra_id: "Pokračovať cez Microsoft"
+        or_continue_with: "Alebo pokračovať s"
       links:
         sign_in: "Prihlásiť sa"
         sign_up: "Registrovať sa"

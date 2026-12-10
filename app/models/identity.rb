@@ -20,8 +20,14 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class Identity < ApplicationRecord
+  PROVIDER_NAMES = { "google_oauth2" => "Google", "entra_id" => "Microsoft" }.freeze
+
   belongs_to :user
 
   validates :provider, presence: true, uniqueness: { scope: :user_id }
   validates :uid, presence: true, uniqueness: { scope: :provider }
+
+  def self.provider_name(provider)
+    PROVIDER_NAMES.fetch(provider.to_s)
+  end
 end

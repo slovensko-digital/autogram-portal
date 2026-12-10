@@ -268,15 +268,11 @@ en:
         sign_in: "Sign in"
         sign_in_subtitle: "Sign in to your account to continue."
         email: "Email"
-        or_continue_with: "Or continue with"
-        sign_in_with_google: "Continue with Google"
     registrations:
       staging_signup_domain: "Only %{addresses} email addresses can sign up in this test environment. Create your account on the live Autogram Portal."
       new:
         sign_up: "Sign up"
         subtitle: "Create a new account to get started."
-        or_continue_with: "Or continue with"
-        sign_up_with_google: "Continue with Google"
         staging_notice_html: "This is a test environment and only %{addresses} email addresses can sign up here. Create your account on the live Autogram Portal at %{link}."
       edit:
         delete_confirmation_hint: "The Delete account button becomes available after you type the phrase."
@@ -345,6 +341,10 @@ en:
         captcha_verifying: "Verifying…"
         captcha_wait: "Please wait…"
         captcha_error: "Verification failed. Please try again."
+      oauth_buttons:
+        google_oauth2: "Continue with Google"
+        entra_id: "Continue with Microsoft"
+        or_continue_with: "Or continue with"
       links:
         sign_in: "Sign in"
         sign_up: "Sign up"

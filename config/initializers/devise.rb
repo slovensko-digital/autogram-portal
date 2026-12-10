@@ -263,6 +263,10 @@ Devise.setup do |config|
     config.omniauth :google_oauth2, ENV["GOOGLE_CLIENT_ID"], ENV["GOOGLE_CLIENT_SECRET"], scope: "userinfo.email,userinfo.profile"
   end
 
+  if ENV["ENTRA_CLIENT_ID"].present? && ENV["ENTRA_CLIENT_SECRET"].present?
+    config.omniauth :entra_id, client_id: ENV["ENTRA_CLIENT_ID"], client_secret: ENV["ENTRA_CLIENT_SECRET"], tenant_id: "common"
+  end
+
   # Configure the OmniAuth path prefix to use /auth instead of /users/auth
   config.omniauth_path_prefix = "/auth"
 
