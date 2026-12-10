@@ -2048,10 +2048,13 @@ en:
             description: "Click Sign in and then Sign up. Enter your email, agree to the terms of service and the privacy policy and activate the account with the link from the confirmation email."
           magic_link:
             label: "Signing in with an email link"
-            description: "The portal does not use passwords. Enter your email and sign in with the one-time link we send you. If you tick Remember me, you stay signed in on this device."
+            description: "The portal does not use passwords. Enter your email and sign in with the one-time link we send you. You stay signed in until you close the browser."
           google:
             label: "Signing in with Google"
             description: "Click Continue with Google to sign in with your Google account. If the portal has no account with that email yet, it is created once you agree to the terms."
+          microsoft:
+            label: "Signing in with Microsoft"
+            description: "Click Continue with Microsoft to sign in with a Microsoft work or school account (for example your company's Microsoft 365). Personal accounts such as outlook.com cannot be used. Your portal account must use the same email address as your work account. If the portal has no account with that address yet, it is created once you agree to the terms."
           anonymous:
             label: "Without signing in"
             description: "Without an account you can upload a document, see its signatures and sign it. Such a document is deleted automatically after a short time, so download the signed document right away. If you sign in directly from the document page with Sign in or register, the document moves to your account."

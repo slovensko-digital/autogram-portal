@@ -1983,10 +1983,13 @@ sk:
             description: "Kliknite na Prihlásiť sa a potom na Registrovať sa. Zadajte e-mail, potvrďte súhlas s podmienkami používania a so zásadami ochrany osobných údajov a účet aktivujte odkazom z potvrdzovacieho e-mailu."
           magic_link:
             label: "Prihlásenie odkazom z e-mailu"
-            description: "Portál nepoužíva heslá. Zadajte svoj e-mail a prihláste sa jednorazovým odkazom, ktorý vám príde e-mailom. Ak zaškrtnete Zapamätať si ma, zostanete na tomto zariadení prihlásení."
+            description: "Portál nepoužíva heslá. Zadajte svoj e-mail a prihláste sa jednorazovým odkazom, ktorý vám príde e-mailom. Prihlásenie platí, kým nezatvoríte prehliadač."
           google:
             label: "Prihlásenie cez Google"
             description: "Tlačidlom Pokračovať cez Google sa prihlásite účtom Google. Ak účet s týmto e-mailom v portáli ešte nemáte, vytvorí sa po potvrdení súhlasu s podmienkami."
+          microsoft:
+            label: "Prihlásenie cez Microsoft"
+            description: "Tlačidlom Pokračovať cez Microsoft sa prihlásite pracovným alebo školským účtom Microsoft (napríklad Microsoft 365 vo firme). Osobné účty ako outlook.com použiť nedá. V portáli musíte mať rovnakú e-mailovú adresu, akú má váš pracovný účet. Ak účet s ňou v portáli ešte nemáte, vytvorí sa po potvrdení súhlasu s podmienkami."
           anonymous:
             label: "Bez prihlásenia"
             description: "Bez účtu môžete nahrať dokument, zobraziť jeho podpisy a podpísať ho. Takýto dokument sa po krátkom čase automaticky zmaže, preto si podpísaný dokument hneď stiahnite. Ak sa prihlásite priamo z detailu dokumentu tlačidlom Prihlásiť sa alebo registrovať, dokument sa presunie do vášho účtu."
