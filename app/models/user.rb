@@ -20,8 +20,6 @@
 #  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
-#  remember_created_at    :datetime
-#  remember_token         :string
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  sign_in_count          :integer          default(0), not null
@@ -44,7 +42,7 @@
 #  fk_rails_...  (last_tenant_id => tenants.id) ON DELETE => nullify
 #
 class User < ApplicationRecord
-  devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :rememberable, :validatable, :lockable
+  devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :validatable, :lockable
 
   # Magic links work once: using one changes magic_link_used_at (SingleUseMagicLinkTokenizer).
   generates_token_for :magic_link, expires_in: passwordless_login_within do

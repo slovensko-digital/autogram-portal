@@ -8,7 +8,6 @@ class Users::MagicLinksController < Devise::MagicLinksController
 
   def show
     @token = link_params[:token].to_s
-    @remember_me = link_params[:remember_me]
     @magic_link_user = resource_class.find_by_token_for(:magic_link, @token)
     if @magic_link_user
       # The URL carries a live token and the email: keep it from analytics and from the next page's referrer
