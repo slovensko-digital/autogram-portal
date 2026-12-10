@@ -227,7 +227,6 @@ sk:
         sign_in: "Prihlásiť sa"
         sign_in_subtitle: "Prihláste sa do svojho účtu."
         email: "E-mail"
-        remember_me: "Zapamätať si ma"
         or_continue_with: "Alebo pokračovať s"
         sign_in_with_google: "Pokračovať cez Google"
     registrations:

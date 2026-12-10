@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_202755) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -589,8 +589,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_202755) do
     t.datetime "locked_at"
     t.string "name"
     t.integer "qscd"
-    t.datetime "remember_created_at"
-    t.string "remember_token"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.integer "sign_in_count", default: 0, null: false

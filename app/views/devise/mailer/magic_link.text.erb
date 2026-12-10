@@ -2,6 +2,6 @@
 
 <%= t('.instruction', recipient: @resource.email) %>
 
-<%= t('.action') %>: <%= magic_link_url(@resource, @scope_name => { email: @resource.email, token: @token, remember_me: @remember_me }) %>
+<%= t('.action') %>: <%= magic_link_url(@resource, @scope_name => { email: @resource.email, token: @token }) %>
 
 <%= t('.expiry_notice', expiry: Devise.passwordless_login_within.inspect.to_i) %>
