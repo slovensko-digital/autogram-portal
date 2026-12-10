@@ -30,4 +30,14 @@ class Identity < ApplicationRecord
   def self.provider_name(provider)
     PROVIDER_NAMES.fetch(provider.to_s)
   end
+
+  def self.verified_email(auth)
+    email = auth.info.email.presence
+    return email unless auth.provider.to_s == "entra_id"
+
+    raw_info = auth.extra&.raw_info || {}
+    domain_verified = [ true, "true" ].include?(raw_info["xms_edov"])
+    personal_account = raw_info["tid"] == OmniAuth::Strategies::EntraId::CONSUMERS_TENANT_GUID
+    email if domain_verified && !personal_account
+  end
 end
