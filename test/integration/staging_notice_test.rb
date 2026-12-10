@@ -103,7 +103,29 @@ class StagingNoticeTest < ActionDispatch::IntegrationTest
     OmniAuth.config.mock_auth.delete(:google_oauth2)
   end
 
+  test "Microsoft sign-in on a test instance creates no users outside allowed domains" do
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.mock_auth[:entra_id] = entra_auth("someone@example.com")
+    get user_entra_id_omniauth_callback_path
+
+    assert_redirected_to new_user_registration_url
+    assert_equal I18n.t("devise.registrations.staging_signup_domain", addresses: "@slovensko.digital"), flash[:alert]
+
+    OmniAuth.config.mock_auth[:entra_id] = entra_auth("tester@slovensko.digital")
+    get user_entra_id_omniauth_callback_path
+
+    assert_redirected_to new_oauth_consent_url
+  ensure
+    OmniAuth.config.test_mode = false
+    OmniAuth.config.mock_auth.delete(:entra_id)
+  end
+
   private
+
+  def entra_auth(email)
+    OmniAuth::AuthHash.new(provider: "entra_id", uid: SecureRandom.hex(8), info: { email: email, name: "Tester" },
+                           extra: { raw_info: { "email" => email, "xms_edov" => true, "tid" => "8d7c6b5a-1111-2222-3333-444455556666" } })
+  end
 
   def google_auth(email)
     OmniAuth::AuthHash.new(provider: "google_oauth2", uid: SecureRandom.hex(8), info: { email: email, name: "Tester" })

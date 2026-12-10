@@ -42,15 +42,14 @@
 #  fk_rails_...  (last_tenant_id => tenants.id) ON DELETE => nullify
 #
 require "test_helper"
-require "ostruct"
 
 class UserTest < ActiveSupport::TestCase
-  def auth_double(email:, name: "Test User", provider: "google_oauth2", uid: "uid123")
-    OpenStruct.new(
-      provider: provider,
-      uid:      uid,
-      info:     OpenStruct.new(email: email, name: name)
-    )
+  setup do
+    users(:one).update_columns(email: "one@example.com")
+  end
+
+  def auth_double(email:, name: "Test User", provider: "google_oauth2", uid: "uid123", raw_info: {})
+    OmniAuth::AuthHash.new(provider: provider, uid: uid, info: { email: email, name: name }, extra: { raw_info: raw_info })
   end
 
   test "returns existing user when identity is found" do
@@ -77,6 +76,93 @@ class UserTest < ActiveSupport::TestCase
 
     result = User.find_or_link_from_provider_data(auth)
     assert_nil result
+  end
+
+  test "links an Entra account by email when the directory owns the domain" do
+    user = users(:one)
+    auth = auth_double(email: user.email, provider: "entra_id", uid: "entra-1", raw_info: { "xms_edov" => true })
+
+    assert_equal user, User.find_or_link_from_provider_data(auth)
+    assert_equal [ "entra-1" ], user.identities.where(provider: "entra_id").pluck(:uid)
+  end
+
+  test "does not link an Entra account whose domain is not verified" do
+    auth = auth_double(email: users(:one).email, provider: "entra_id", uid: "entra-2", raw_info: { "xms_edov" => false })
+
+    assert_no_difference "Identity.count" do
+      assert_nil User.find_or_link_from_provider_data(auth)
+    end
+  end
+
+  test "finds the account regardless of the email's case" do
+    auth = auth_double(email: users(:one).email.upcase, uid: "case-uid")
+
+    assert_equal users(:one), User.find_or_link_from_provider_data(auth)
+  end
+
+  test "moves the identity to the new uid when the provider account changed" do
+    users(:one).identities.create!(provider: "entra_id", uid: "old-directoryobject")
+    auth = auth_double(email: users(:one).email, provider: "entra_id", uid: "new-directoryobject", raw_info: { "xms_edov" => true })
+
+    assert_equal users(:one), User.find_or_link_from_provider_data(auth)
+    assert_equal [ "new-directoryobject" ], users(:one).identities.where(provider: "entra_id").pluck(:uid)
+  end
+
+  test "confirms an invited member who signs in with a provider" do
+    user = User.find_or_invite!("invited@example.com")
+    assert_not user.confirmed?
+
+    User.find_or_link_from_provider_data(auth_double(email: user.email))
+    assert user.reload.confirmed?
+
+    other = User.find_or_invite!("invited2@example.com")
+    User.find_or_link_from_provider_data(auth_double(email: other.email, provider: "entra_id", uid: "e-2", raw_info: { "xms_edov" => true }))
+    assert other.reload.confirmed?
+  end
+
+  test "confirms an unconfirmed user with an existing identity when the emails match" do
+    user = User.find_or_invite!("invited@example.com")
+    user.identities.create!(provider: "google_oauth2", uid: "g-1")
+
+    User.find_or_link_from_provider_data(auth_double(email: "other@example.com", uid: "g-1"))
+    assert_not user.reload.confirmed?
+
+    entra = user.identities.create!(provider: "entra_id", uid: "e-1")
+    User.find_or_link_from_provider_data(auth_double(email: user.email, provider: "entra_id", uid: entra.uid, raw_info: { "xms_edov" => false }))
+    assert_not user.reload.confirmed?
+
+    User.find_or_link_from_provider_data(auth_double(email: user.email, uid: "g-1"))
+    assert user.reload.confirmed?
+  end
+
+  test "an invited member with a mixed-case Entra address is confirmed" do
+    invited = User.find_or_invite!("invited@example.com")
+    auth = auth_double(email: "Invited@Example.COM", provider: "entra_id", uid: "e-mixed",
+                       raw_info: { "xms_edov" => true, "tid" => "8d7c6b5a-1111-2222-3333-444455556666" })
+
+    assert_equal invited, User.find_or_link_from_provider_data(auth)
+    assert invited.reload.confirmed?
+  end
+
+  test "a provider sign-in does not apply a pending email change" do
+    user = users(:one)
+    user.update_columns(confirmed_at: Time.current, unconfirmed_email: "new@example.com")
+
+    assert_equal user, User.find_or_link_from_provider_data(auth_double(email: user.email))
+
+    assert_equal "one@example.com", user.reload.email
+    assert_equal "new@example.com", user.unconfirmed_email
+  end
+
+  test "confirming a verified email of a never-confirmed user skips a pending email change" do
+    user = users(:one)
+    user.update_columns(unconfirmed_email: "new@example.com")
+    email = user.email
+
+    user.confirm_verified_email(email)
+
+    assert_equal email, user.reload.email
+    assert_equal "new@example.com", user.unconfirmed_email
   end
 
   test "user with all current consents returns true" do

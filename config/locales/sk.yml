@@ -65,7 +65,7 @@ sk:
     must_accept_to_register: "Pre vytvorenie účtu musíte prijať podmienky a zásady ochrany súkromia."
     please_accept_updated_policies: "Prosím, prečítajte si a prijmite aktualizované zásady."
     accepted: "Ďakujeme za prijatie aktualizovaných zásad."
-    google_sign_in_failed: "Pri prihlasovaní cez Google nastala chyba. Zaregistrujte sa alebo to skúste neskôr."
+    oauth_sign_in_failed: "Pri prihlasovaní cez %{provider} nastala chyba. Zaregistrujte sa alebo to skúste neskôr."
     must_accept: "Pre pokračovanie musíte prijať zásady."
     new:
       title: "Aktualizované podmienky používania"
@@ -222,20 +222,18 @@ sk:
         withdrawn: "Stiahnuté"
 
   devise:
+    omniauth_callbacks:
+      unverified_email: "Účet %{kind} neposkytol overenú e-mailovú adresu, preto sa ním do Autogram Portalu prihlásiť nedá. Prihláste sa iným spôsobom."
     sessions:
       new:
         sign_in: "Prihlásiť sa"
         sign_in_subtitle: "Prihláste sa do svojho účtu."
         email: "E-mail"
-        or_continue_with: "Alebo pokračovať s"
-        sign_in_with_google: "Pokračovať cez Google"
     registrations:
       staging_signup_domain: "Na testovacom prostredí sa môžu registrovať len e-mailové adresy %{addresses}. Účet si vytvorte na ostrom Autogram Portali."
       new:
         sign_up: "Registrovať sa"
         subtitle: "Vytvorte si nový účet."
-        or_continue_with: "Alebo pokračovať s"
-        sign_up_with_google: "Pokračovať cez Google"
         staging_notice_html: "Toto je testovacie prostredie a registrovať sa tu môžu len e-mailové adresy %{addresses}. Účet na ostrom Autogram Portali si vytvoríte na %{link}."
       edit:
         delete_confirmation_hint: "Tlačidlo Zmazať účet sa sprístupní po napísaní frázy."
@@ -304,6 +302,11 @@ sk:
         captcha_verifying: "Overujem…"
         captcha_wait: "Čakajte prosím…"
         captcha_error: "Overenie zlyhalo. Skúste to znova."
+      oauth_buttons:
+        google_oauth2: "Pokračovať cez Google"
+        entra_id: "Pokračovať cez Microsoft"
+        entra_id_hint: "Pracovný alebo školský účet"
+        or_continue_with: "Alebo pokračovať s"
       links:
         sign_in: "Prihlásiť sa"
         sign_up: "Registrovať sa"
@@ -1981,10 +1984,13 @@ sk:
             description: "Kliknite na Prihlásiť sa a potom na Registrovať sa. Zadajte e-mail, potvrďte súhlas s podmienkami používania a so zásadami ochrany osobných údajov a účet aktivujte odkazom z potvrdzovacieho e-mailu."
           magic_link:
             label: "Prihlásenie odkazom z e-mailu"
-            description: "Portál nepoužíva heslá. Zadajte svoj e-mail a prihláste sa jednorazovým odkazom, ktorý vám príde e-mailom. Ak zaškrtnete Zapamätať si ma, zostanete na tomto zariadení prihlásení."
+            description: "Portál nepoužíva heslá. Zadajte svoj e-mail a prihláste sa jednorazovým odkazom, ktorý vám príde e-mailom. Prihlásenie platí, kým nezatvoríte prehliadač."
           google:
             label: "Prihlásenie cez Google"
             description: "Tlačidlom Pokračovať cez Google sa prihlásite účtom Google. Ak účet s týmto e-mailom v portáli ešte nemáte, vytvorí sa po potvrdení súhlasu s podmienkami."
+          microsoft:
+            label: "Prihlásenie cez Microsoft"
+            description: "Tlačidlom Pokračovať cez Microsoft sa prihlásite pracovným alebo školským účtom Microsoft (napríklad Microsoft 365 vo firme). Osobné účty, napríklad outlook.com, sa použiť nedajú. V portáli musíte mať rovnakú e-mailovú adresu, akú má váš pracovný účet. Ak účet s touto adresou v portáli ešte nemáte, vytvorí sa po potvrdení súhlasu s podmienkami."
           anonymous:
             label: "Bez prihlásenia"
             description: "Bez účtu môžete nahrať dokument, zobraziť jeho podpisy a podpísať ho. Takýto dokument sa po krátkom čase automaticky zmaže, preto si podpísaný dokument hneď stiahnite. Ak sa prihlásite priamo z detailu dokumentu tlačidlom Prihlásiť sa alebo registrovať, dokument sa presunie do vášho účtu."

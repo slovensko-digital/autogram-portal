@@ -94,7 +94,7 @@ en:
     must_accept_to_register: "You must accept the terms and privacy policy to create an account."
     please_accept_updated_policies: "Please review and accept the updated policies to continue."
     accepted: "Thank you for accepting the updated policies."
-    google_sign_in_failed: "There was a problem signing you in through Google. Please register or try signing in later."
+    oauth_sign_in_failed: "There was a problem signing you in through %{provider}. Please register or try signing in later."
     must_accept: "You must accept the policies to continue."
     new:
       title: "Updated policies"
@@ -257,6 +257,8 @@ en:
         unknown: "Unknown signature format"
 
   devise:
+    omniauth_callbacks:
+      unverified_email: "This %{kind} account did not provide a verified email address, so it cannot be used to sign in to Autogram Portal. Please sign in another way."
     captcha:
       captcha_label: "I'm not a robot"
       captcha_verified: "Verified"
@@ -268,15 +270,11 @@ en:
         sign_in: "Sign in"
         sign_in_subtitle: "Sign in to your account to continue."
         email: "Email"
-        or_continue_with: "Or continue with"
-        sign_in_with_google: "Continue with Google"
     registrations:
       staging_signup_domain: "Only %{addresses} email addresses can sign up in this test environment. Create your account on the live Autogram Portal."
       new:
         sign_up: "Sign up"
         subtitle: "Create a new account to get started."
-        or_continue_with: "Or continue with"
-        sign_up_with_google: "Continue with Google"
         staging_notice_html: "This is a test environment and only %{addresses} email addresses can sign up here. Create your account on the live Autogram Portal at %{link}."
       edit:
         delete_confirmation_hint: "The Delete account button becomes available after you type the phrase."
@@ -345,6 +343,11 @@ en:
         captcha_verifying: "Verifying…"
         captcha_wait: "Please wait…"
         captcha_error: "Verification failed. Please try again."
+      oauth_buttons:
+        google_oauth2: "Continue with Google"
+        entra_id: "Continue with Microsoft"
+        entra_id_hint: "Work or school account"
+        or_continue_with: "Or continue with"
       links:
         sign_in: "Sign in"
         sign_up: "Sign up"
@@ -2046,10 +2049,13 @@ en:
             description: "Click Sign in and then Sign up. Enter your email, agree to the terms of service and the privacy policy and activate the account with the link from the confirmation email."
           magic_link:
             label: "Signing in with an email link"
-            description: "The portal does not use passwords. Enter your email and sign in with the one-time link we send you. If you tick Remember me, you stay signed in on this device."
+            description: "The portal does not use passwords. Enter your email and sign in with the one-time link we send you. You stay signed in until you close the browser."
           google:
             label: "Signing in with Google"
             description: "Click Continue with Google to sign in with your Google account. If the portal has no account with that email yet, it is created once you agree to the terms."
+          microsoft:
+            label: "Signing in with Microsoft"
+            description: "Click Continue with Microsoft to sign in with a Microsoft work or school account (for example your company's Microsoft 365). Personal accounts such as outlook.com cannot be used. Your portal account must use the same email address as your work account. If the portal has no account with that address yet, it is created once you agree to the terms."
           anonymous:
             label: "Without signing in"
             description: "Without an account you can upload a document, see its signatures and sign it. Such a document is deleted automatically after a short time, so download the signed document right away. If you sign in directly from the document page with Sign in or register, the document moves to your account."

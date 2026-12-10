@@ -27,7 +27,7 @@ Autogram Portal provides comprehensive electronic signature management for indiv
 - **Sign Requests** - Sign or decline documents sent to you through an email invitation link
 
 ### For Registered Users
-Sign in via **Google OAuth2** or **email magic link** to access:
+Sign in via **Google OAuth2**, a **Microsoft work or school account** (Entra ID) or **email magic link** to access:
 - **Organizations** - Every user has a personal Basic organization; PRO organizations have several members sharing all documents and bundles
 - **Request Signatures** - Send documents in bundles to recipients by email or a shared link, with signing rules (all, any, a number of recipients) and email notifications
 - **Verified AdES Signing** - Let recipients sign with a simple electronic signature backed by an evidence record after SMS or email verification
