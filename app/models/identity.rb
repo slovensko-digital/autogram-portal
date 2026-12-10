@@ -33,11 +33,32 @@ class Identity < ApplicationRecord
 
   def self.verified_email(auth)
     email = auth.info.email.presence
-    return email unless auth.provider.to_s == "entra_id"
 
+    case auth.provider.to_s
+    when "google_oauth2"
+      email
+    when "entra_id"
+      email if entra_email_verified?(auth)
+    end
+  end
+
+  def self.entra_email_verified?(auth)
     raw_info = auth.extra&.raw_info || {}
     domain_verified = [ true, "true" ].include?(raw_info["xms_edov"])
     personal_account = raw_info["tid"] == OmniAuth::Strategies::EntraId::CONSUMERS_TENANT_GUID
-    email if domain_verified && !personal_account
+    own_claims = access_token_claims(auth.credentials&.token).keys & %w[email xms_edov]
+
+    domain_verified && !personal_account && own_claims.empty?
   end
+  private_class_method :entra_email_verified?
+
+  def self.access_token_claims(token)
+    return {} if token.blank?
+
+    claims = JWT.decode(token, nil, false).first
+    claims.is_a?(Hash) ? claims : {}
+  rescue JWT::DecodeError
+    {}
+  end
+  private_class_method :access_token_claims
 end

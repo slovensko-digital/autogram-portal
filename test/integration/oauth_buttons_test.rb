@@ -7,6 +7,7 @@ class OauthButtonsTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", user_google_oauth2_omniauth_authorize_path
     assert_select "form[action=?]", user_entra_id_omniauth_authorize_path
     assert_select "button", text: I18n.t("devise.shared.oauth_buttons.entra_id")
+    assert_select "p", text: I18n.t("devise.shared.oauth_buttons.entra_id_hint")
   end
 
   test "the sign-up page offers Google and Microsoft" do

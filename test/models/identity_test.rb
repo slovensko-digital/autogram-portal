@@ -50,4 +50,29 @@ class IdentityTest < ActiveSupport::TestCase
     raw_info = { "xms_edov" => true, "tid" => OmniAuth::Strategies::EntraId::CONSUMERS_TENANT_GUID }
     assert_nil Identity.verified_email(auth(provider: "entra_id", raw_info: raw_info))
   end
+
+  def entra_auth(token:)
+    OmniAuth::AuthHash.new(provider: "entra_id", uid: "u", info: { email: "jana@firma.sk" },
+                           credentials: { token: token }, extra: { raw_info: { "xms_edov" => true } })
+  end
+
+  def jwt(claims)
+    JWT.encode(claims, nil, "none")
+  end
+
+  test "Entra does not vouch when the access token carries its own email or xms_edov claim" do
+    assert_nil Identity.verified_email(entra_auth(token: jwt("email" => "victim@firma.sk")))
+    assert_nil Identity.verified_email(entra_auth(token: jwt("xms_edov" => true)))
+  end
+
+  test "Entra vouches when the access token is a Graph token without those claims or is opaque" do
+    graph = jwt("aud" => "00000003-0000-0000-c000-000000000000", "upn" => "jana@firma.sk")
+    assert_equal "jana@firma.sk", Identity.verified_email(entra_auth(token: graph))
+    assert_equal "jana@firma.sk", Identity.verified_email(entra_auth(token: "opaque-access-token"))
+    assert_equal "jana@firma.sk", Identity.verified_email(auth(provider: "entra_id", email: "jana@firma.sk", raw_info: { "xms_edov" => true }))
+  end
+
+  test "an unknown provider never vouches" do
+    assert_nil Identity.verified_email(auth(provider: "github"))
+  end
 end

@@ -45,11 +45,6 @@ class Users::OmniauthController < Devise::OmniauthCallbacksController
       redirect_to new_oauth_consent_url and return
     end
 
-    unless @user.persisted?
-      flash[:error] = t("consents.oauth_sign_in_failed", provider: provider_name)
-      redirect_to new_user_registration_url and return
-    end
-
     sign_in @user
     set_flash_message(:notice, :success, kind: provider_name) if is_navigational_format?
 

@@ -135,7 +135,26 @@ class UserTest < ActiveSupport::TestCase
     assert user.reload.confirmed?
   end
 
+  test "an invited member with a mixed-case Entra address is confirmed" do
+    invited = User.find_or_invite!("invited@example.com")
+    auth = auth_double(email: "Invited@Example.COM", provider: "entra_id", uid: "e-mixed",
+                       raw_info: { "xms_edov" => true, "tid" => "8d7c6b5a-1111-2222-3333-444455556666" })
+
+    assert_equal invited, User.find_or_link_from_provider_data(auth)
+    assert invited.reload.confirmed?
+  end
+
   test "a provider sign-in does not apply a pending email change" do
+    user = users(:one)
+    user.update_columns(confirmed_at: Time.current, unconfirmed_email: "new@example.com")
+
+    assert_equal user, User.find_or_link_from_provider_data(auth_double(email: user.email))
+
+    assert_equal "one@example.com", user.reload.email
+    assert_equal "new@example.com", user.unconfirmed_email
+  end
+
+  test "confirming a verified email of a never-confirmed user skips a pending email change" do
     user = users(:one)
     user.update_columns(unconfirmed_email: "new@example.com")
     email = user.email

@@ -264,7 +264,7 @@ Devise.setup do |config|
   end
 
   if ENV["ENTRA_CLIENT_ID"].present? && ENV["ENTRA_CLIENT_SECRET"].present?
-    config.omniauth :entra_id, client_id: ENV["ENTRA_CLIENT_ID"], client_secret: ENV["ENTRA_CLIENT_SECRET"], tenant_id: "common"
+    config.omniauth :entra_id, client_id: ENV["ENTRA_CLIENT_ID"], client_secret: ENV["ENTRA_CLIENT_SECRET"], tenant_id: "common", scope: "openid profile email"
   end
 
   # Configure the OmniAuth path prefix to use /auth instead of /users/auth

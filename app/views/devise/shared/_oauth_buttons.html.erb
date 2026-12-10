@@ -15,6 +15,9 @@
         <% end %>
         <%= t(".#{provider}") %>
       <% end %>
+      <% if provider == "entra_id" %>
+        <p class="text-xs text-gray-500 text-center"><%= t(".entra_id_hint") %></p>
+      <% end %>
     <% end %>
   </div>
 

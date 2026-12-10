@@ -346,6 +346,7 @@ en:
       oauth_buttons:
         google_oauth2: "Continue with Google"
         entra_id: "Continue with Microsoft"
+        entra_id_hint: "Work or school account"
         or_continue_with: "Or continue with"
       links:
         sign_in: "Sign in"

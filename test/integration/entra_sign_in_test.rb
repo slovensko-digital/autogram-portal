@@ -14,14 +14,22 @@ class EntraSignInTest < ActionDispatch::IntegrationTest
 
   test "a linked Microsoft account signs in" do
     @user.identities.create!(provider: "entra_id", uid: "directory-1object-1")
-    OmniAuth.config.mock_auth[:entra_id] = entra_auth(email: "one@example.com")
+    OmniAuth.config.mock_auth[:entra_id] = entra_auth(email: "someone.else@example.com", edov: false)
 
     get user_entra_id_omniauth_callback_path
 
-    assert_response :redirect
+    assert_redirected_to root_url
     assert_equal I18n.t("devise.omniauth_callbacks.success", kind: "Microsoft"), flash[:notice]
-    get dashboard_path
-    assert_not_equal new_user_session_url, response.location
+    assert_equal @user.id, controller.current_user&.id
+  end
+
+  test "the browser cannot choose the scope of the requested token" do
+    OmniAuth.config.test_mode = false
+
+    post user_entra_id_omniauth_authorize_path, params: { scope: "openid profile email api://attacker/.default" }
+
+    assert_response :redirect
+    assert_equal "openid profile email", Rack::Utils.parse_query(URI(response.location).query)["scope"]
   end
 
   test "an account is linked by email when the directory owns the domain" do
