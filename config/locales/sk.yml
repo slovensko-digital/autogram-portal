@@ -1628,7 +1628,7 @@ sk:
             - "Neobmedzený počet používateľov"
             - "Neobmedzené množstvo dokumentov"
             - "Dlhodobá archivácia dokumentov"
-            - "Prístup k API a SDK na prepojenie s vašimi systémami"
+            - "Možnosť zakúpenia prístupu k API a SDK na prepojenie s vašimi systémami"
           excluded: []
       document_vs_bundle:
         subtitle: "Dokument a balík"
