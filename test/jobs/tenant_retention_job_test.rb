@@ -42,6 +42,20 @@ class TenantRetentionJobTest < ActiveJob::TestCase
     end
   end
 
+  test "keeps the documents of a tenant while its export is prepared" do
+    with_plan_limits("BASIC_RETENTION_DAYS" => "60") do
+      contract = create_contract(@basic, created_at: 61.days.ago)
+      export = @basic.exports.create!(status: :processing)
+
+      TenantRetentionJob.perform_now
+      assert Contract.exists?(contract.id)
+
+      export.update!(status: :ready)
+      TenantRetentionJob.perform_now
+      assert_not Contract.exists?(contract.id)
+    end
+  end
+
   test "deletes nothing without a configured retention" do
     with_plan_limits("BASIC_RETENTION_DAYS" => nil, "PRO_RETENTION_DAYS" => nil) do
       contract = create_contract(@basic, created_at: 10.years.ago)

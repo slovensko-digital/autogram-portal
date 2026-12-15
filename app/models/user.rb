@@ -20,8 +20,6 @@
 #  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
-#  remember_created_at    :datetime
-#  remember_token         :string
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  sign_in_count          :integer          default(0), not null
@@ -44,7 +42,7 @@
 #  fk_rails_...  (last_tenant_id => tenants.id) ON DELETE => nullify
 #
 class User < ApplicationRecord
-  devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :rememberable, :validatable, :lockable
+  devise :magic_link_authenticatable, :omniauthable, :registerable, :confirmable, :validatable, :lockable
 
   # Magic links work once: using one changes magic_link_used_at (SingleUseMagicLinkTokenizer).
   generates_token_for :magic_link, expires_in: passwordless_login_within do
@@ -94,27 +92,34 @@ class User < ApplicationRecord
   after_create :create_personal_tenant
   before_destroy :release_tenants, prepend: true
 
-  # Returns the User record for the given OmniAuth payload, or nil for a brand-new
-  # email address that still needs consent collection.
-  #
-  # Cases:
-  #   1. Known identity          – returns the linked user immediately.
-  #   2. Existing user by email  – links the new identity and returns the user.
-  #   3. Brand-new email         – returns nil; caller should collect consent first.
+  # Returns nil for an email address the provider does not vouch for and for a brand-new
+  # one; the caller tells them apart and collects consent for the latter.
   def self.find_or_link_from_provider_data(auth, locale: nil)
+    email = Identity.verified_email(auth)
+
     identity = Identity.find_by(provider: auth.provider, uid: auth.uid)
-    return identity.user if identity
-
-    email = auth.info.email
-    user = User.find_by(email: email)
-
-    if user
-      user.update!(name: auth.info.name) if user.name.blank?
-      user.identities.create!(provider: auth.provider, uid: auth.uid)
-      return user
+    if identity
+      identity.user.confirm_verified_email(email)
+      return identity.user
     end
 
-    nil
+    return nil if email.nil?
+
+    user = find_for_authentication(email: email)
+    return nil unless user
+
+    user.update!(name: auth.info.name) if user.name.blank?
+    identity = user.identities.find_or_initialize_by(provider: auth.provider)
+    identity.update!(uid: auth.uid)
+    user.confirm_verified_email(email)
+    user
+  end
+
+  def confirm_verified_email(verified_email)
+    return if verified_email.blank? || confirmed? || pending_reconfirmation?
+    return unless verified_email.casecmp?(email)
+
+    confirm
   end
 
   # Before a version takes effect (PolicyVersions.in_force?) consent with an earlier one is enough.

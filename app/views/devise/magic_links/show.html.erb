@@ -9,7 +9,6 @@
         <%= form_with url: user_magic_link_path, method: :post, scope: :user, data: { turbo: false } do |f| %>
           <%= f.hidden_field :email, value: @magic_link_user.email %>
           <%= f.hidden_field :token, value: @token %>
-          <%= f.hidden_field :remember_me, value: @remember_me %>
           <%= f.submit t(".action"), class: "btn btn-primary w-full" %>
         <% end %>
       </div>

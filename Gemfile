@@ -93,6 +93,7 @@ gem "letter_opener", "~> 1.10", group: :development
 
 gem "omniauth", "~> 2.1"
 gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-entra-id", "~> 3.1"
 
 gem "omniauth-rails_csrf_protection", "~> 2.0"
 
@@ -104,3 +105,6 @@ gem "rack-cors", "~> 3.0"
 
 gem "prawn", "~> 2.4"
 gem "pdf-reader", "~> 2.16", require: false # only in the child process of PaperScan.page_count
+
+gem "rubyzip", "~> 3.7"
+gem "csv"

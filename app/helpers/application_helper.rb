@@ -4,6 +4,10 @@ module ApplicationHelper
   # Flash entries that carry form state to the next page (shown next to the fields) rather than a message.
   FLASH_DATA_KEYS = %w[visual_stamp_errors visual_stamp_invalid_fields].freeze
 
+  def oauth_provider_enabled?(provider)
+    User.omniauth_providers.include?(provider.to_sym)
+  end
+
   def flash_messages
     flash.to_hash.except(*FLASH_DATA_KEYS)
   end

@@ -11,6 +11,18 @@ class TenantPolicy < ApplicationPolicy
     update? && record.api_enabled?
   end
 
+  def export?
+    update? && record.documents_exportable?
+  end
+
+  def download_export?
+    update?
+  end
+
+  def destroy_export?
+    download_export?
+  end
+
   def leave?
     selected_tenant? && context.user.member_of?(record)
   end

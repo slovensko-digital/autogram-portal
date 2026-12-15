@@ -18,7 +18,7 @@ class MagicLinkSignInTest < ActionDispatch::IntegrationTest
       assert_includes response.body, @user.email
       assert_select "form[action=?][method=post]", user_magic_link_path do
         assert_select "input[type=hidden][name=?][value=?]", "user[token]", token
-        assert_select "input[type=hidden][name=?][value=?]", "user[remember_me]", "1"
+        assert_select "input[name=?]", "user[remember_me]", count: 0
       end
     end
     assert_nil @user.reload.magic_link_used_at
@@ -105,28 +105,27 @@ class MagicLinkSignInTest < ActionDispatch::IntegrationTest
     assert_nil @user.reload.magic_link_used_at
   end
 
-  test "magic link with remember me signs in and sets the remember cookie" do
-    post user_magic_link_path, params: link_params(@user.encode_passwordless_token)
+  test "the sign-in page offers no remember me" do
+    get new_user_session_path
 
-    assert_response :redirect
-    assert cookies["remember_user_token"].present?
-    assert @user.reload.remember_token.present?
-
-    get dashboard_path
     assert_response :success
+    assert_select "input[name=?]", "user[remember_me]", count: 0
   end
 
-  test "signing out forgets the remember token" do
-    post user_magic_link_path, params: link_params(@user.encode_passwordless_token)
+  test "a link signs in only for the browser session, also with remember me from an older email" do
+    post user_magic_link_path, params: { user: { email: @user.email, token: @user.encode_passwordless_token, remember_me: "1" } }
 
-    delete destroy_user_session_path
+    assert_equal @user, request.env["warden"].user(:user)
+    assert_nil cookies["remember_user_token"]
 
-    assert_nil @user.reload.remember_token
+    cookies.delete(Rails.application.config.session_options[:key])
+    get dashboard_path
+    assert_redirected_to new_user_session_path
   end
 
   private
 
-  def link_params(token, remember_me: "1")
-    { user: { email: @user.email, token: token, remember_me: remember_me } }
+  def link_params(token)
+    { user: { email: @user.email, token: token } }
   end
 end

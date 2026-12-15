@@ -18,4 +18,11 @@ class DeviseMailerTest < ActionMailer::TestCase
       assert_includes mail.html_part.body.to_s, notice
     end
   end
+
+  test "magic link carries no remember me" do
+    mail = DeviseMailer.magic_link(@user, "token", true)
+
+    refute_includes mail.text_part.body.to_s, "remember_me"
+    refute_includes mail.html_part.body.to_s, "remember_me"
+  end
 end

@@ -66,7 +66,7 @@
       <p class="text-gray-600 leading-7"><%= t('.organizations.intro') %></p>
 
       <h3 class="<%= subheading %>"><%= t('.organizations.sign_in_title') %></h3>
-      <%= render "docs/cards", items: t('.organizations.sign_in') %>
+      <%= render "docs/cards", items: oauth_provider_enabled?(:entra_id) ? t('.organizations.sign_in') : t('.organizations.sign_in').except(:microsoft) %>
 
       <h3 class="<%= subheading %>"><%= t('.organizations.organizations_title') %></h3>
       <p class="text-sm text-gray-600 mb-4"><%= t('.organizations.organizations_intro') %></p>

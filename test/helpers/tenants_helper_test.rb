@@ -23,4 +23,9 @@ class TenantsHelperTest < ActionView::TestCase
       assert_equal "Pridať časovú pečiatku", archive_action_t(tenants(:one), "contracts.signature_extension.levels.t.title")
     end
   end
+
+  test "export times are shown in Bratislava time" do
+    assert_equal "12. 12. 2026 00:30", export_time(Time.utc(2026, 12, 11, 23, 30))
+    assert_equal "9. 7. 2026 14:05", export_time(Time.utc(2026, 7, 9, 12, 5))
+  end
 end

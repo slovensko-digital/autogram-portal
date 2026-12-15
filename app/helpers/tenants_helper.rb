@@ -11,6 +11,10 @@ module TenantsHelper
     tenant&.archivation_enabled? ? t(key) : t("#{key}_without_archivation", default: key.to_sym)
   end
 
+  def export_time(time)
+    time.in_time_zone("Europe/Bratislava").strftime("%-d. %-m. %Y %H:%M")
+  end
+
   # A usage value (Tenant::Usage::UsageEntry#used or #max) in the unit of its limit.
   def plan_usage_value(limit, value)
     limit == :storage ? PlanLimits::Exceeded.format(limit, value) : number_with_delimiter(value)

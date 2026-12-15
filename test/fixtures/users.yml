@@ -22,8 +22,6 @@
 #  magic_link_used_at     :datetime
 #  name                   :string
 #  qscd                   :integer
-#  remember_created_at    :datetime
-#  remember_token         :string
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  sign_in_count          :integer          default(0), not null

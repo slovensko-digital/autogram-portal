@@ -29,7 +29,7 @@ class OauthConsentsController < ApplicationController
     session.delete(:pending_oauth_identity)
 
     sign_in user
-    flash[:notice] = t("devise.omniauth_callbacks.success", kind: "Google")
+    flash[:notice] = t("devise.omniauth_callbacks.success", kind: Identity.provider_name(@pending[:provider]))
     redirect_to after_sign_in_path_for(user)
   end
 
