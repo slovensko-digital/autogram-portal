@@ -1694,7 +1694,7 @@ en:
             - "Unlimited users"
             - "Unlimited documents"
             - "Long-term document archiving"
-            - "API and SDK access to connect your systems"
+            - "Option to purchase API and SDK access to connect your systems"
           excluded: []
       document_vs_bundle:
         subtitle: "Documents and bundles"
