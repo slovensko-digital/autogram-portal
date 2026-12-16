@@ -84,7 +84,8 @@ class UserGuideScreenshots < ApplicationSystemTestCase
         nda: [ "Dohoda o mlčanlivosti", [ "Dohoda o mlčanlivosti" ] ],
         mandate: [ "Mandátna zmluva – klient Horák", [ "Mandátna zmluva" ] ],
         gdpr: [ "Zmluva o spracúvaní osobných údajov", [ "Zmluva o spracúvaní osobných údajov" ] ],
-        settlement: [ "Dohoda o urovnaní", [ "Dohoda o urovnaní" ] ]
+        settlement: [ "Dohoda o urovnaní", [ "Dohoda o urovnaní" ] ],
+        rental: [ "Zmluva o prenájme garáže", [ "Zmluva o prenájme garáže" ] ]
       },
       note: "Dobrý deň, posielam zmluvu na podpis. Rozpočet je v prílohe. Ďakujem, Jana Nováková",
       minutes_note: "Prosíme členov predstavenstva o podpis zápisnice do piatku.",
@@ -111,7 +112,8 @@ class UserGuideScreenshots < ApplicationSystemTestCase
         nda: [ "Non-disclosure agreement", [ "Non-disclosure agreement" ] ],
         mandate: [ "Mandate agreement – client Horak", [ "Mandate agreement" ] ],
         gdpr: [ "Data processing agreement", [ "Data processing agreement" ] ],
-        settlement: [ "Settlement agreement", [ "Settlement agreement" ] ]
+        settlement: [ "Settlement agreement", [ "Settlement agreement" ] ],
+        rental: [ "Garage rental agreement", [ "Garage rental agreement" ] ]
       },
       note: "Hello, please sign the contract. The budget is attached. Thank you, Jana Novakova",
       minutes_note: "Board members, please sign the minutes by Friday.",
@@ -131,6 +133,7 @@ class UserGuideScreenshots < ApplicationSystemTestCase
       screenshot_personal_tenant
       screenshot_received_signing
       screenshot_organization
+      screenshot_paper_signing
       assert true
     ensure
       restore_autogram
@@ -236,6 +239,70 @@ class UserGuideScreenshots < ApplicationSystemTestCase
     assert_selector "[data-visual-stamp-target='pageCount']", text: "1"
     assert_selector "[data-visual-stamp-target='existingFieldsLayer'] *"
     capture "signature-fields", "main > div"
+  end
+
+  # Signing on paper, offered only where ALLOWED_METHODS has "scan": the signer's page with a photo of
+  # the signed page, then the organization's review of the submitted scan.
+  def screenshot_paper_signing
+    with_scan_allowed do
+      bundle = demo_bundle(@organization, *@demo[:bundles][:rental], created_at: 2.hours.ago, allowed_methods: %w[qes scan])
+      recipient = add_recipient(bundle, "tomas.bartos@example.com")
+      recipient.update!(name: "Tomáš Bartoš", locale: @locale.to_s)
+      photo = signed_page_photo(@demo[:bundles][:rental].last.first)
+
+      Capybara.reset_sessions!
+      visit contract_paper_signature_path(bundle.contracts.sole, recipient: recipient.uuid, locale: @locale)
+      attach_file "files[]", photo.path, make_visible: true
+      assert_selector "figure", text: I18n.t("paper_signatures.pages.page", number: 1, locale: @locale)
+      capture "paper-signing", "main > div"
+
+      click_on I18n.t("paper_signatures.show.submit", locale: @locale)
+      assert_text I18n.t("paper_signatures.submitted.title", locale: @locale)
+
+      sign_in @jana
+      visit tenant_selection_path(locale: @locale)
+      click_on @demo[:organization]
+      assert_text I18n.t("dashboard.index.organization.title", locale: @locale)
+      visit bundle_paper_signature_path(bundle, recipient.signer_contracts.sole.paper_signatures.sole.uuid)
+      assert_text I18n.t("paper_signatures.review.decision.title", locale: @locale)
+      capture "paper-review", "main > div"
+    end
+  end
+
+  # Contract::ALLOWED_METHODS is read when the class loads, so the screenshots of other screens keep
+  # the methods of production.
+  def with_scan_allowed
+    original = Contract::ALLOWED_METHODS
+    Contract.send(:remove_const, :ALLOWED_METHODS)
+    Contract.const_set(:ALLOWED_METHODS, original | [ "scan" ])
+    yield
+  ensure
+    Contract.send(:remove_const, :ALLOWED_METHODS)
+    Contract.const_set(:ALLOWED_METHODS, original)
+  end
+
+  # A phone photo of the printed document signed with a pen, drawn in the browser like the demo PDFs.
+  def signed_page_photo(title)
+    html = <<~HTML
+      <!doctype html><meta charset="utf-8">
+      <body style="margin: 0; width: 760px; height: 1000px; background: linear-gradient(160deg, #cfc9bf, #b9b2a6); display: flex; align-items: center; justify-content: center">
+        <div style="width: 620px; height: 877px; padding: 48px; box-sizing: border-box; background: #fbfaf7; box-shadow: 0 6px 18px rgba(0,0,0,.25); transform: rotate(-1.2deg); font-family: Georgia, serif; color: #222">
+          <h1 style="font-size: 20px">#{ERB::Util.html_escape(title)}</h1>
+          #{Array.new(6) { "<p style='font-size: 12px; line-height: 1.6'>#{ERB::Util.html_escape(@demo[:pdf_body])}</p>" }.join}
+          <svg width="220" height="70" viewBox="0 0 220 70" style="display: block; margin: 40px 0 0 auto">
+            <path d="M8 48 C 22 10, 40 6, 36 40 S 58 66, 72 28 S 96 8, 104 42 S 132 58, 146 22 S 170 18, 176 44 S 200 48, 212 30" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="0" y1="62" x2="220" y2="62" stroke="#444" stroke-width="1"/>
+          </svg>
+        </div>
+      </body>
+    HTML
+    visit "about:blank"
+    page.execute_script("document.open(); document.write(arguments[0]); document.close();", html)
+    data = page.driver.browser.execute_cdp("Page.captureScreenshot", format: "jpeg", quality: 85, clip: { x: 0, y: 0, width: 760, height: 1000, scale: 1 })["data"]
+    Tempfile.new([ "signed-page", ".jpg" ], binmode: true).tap do |file|
+      file.write(Base64.decode64(data))
+      file.flush
+    end
   end
 
   # ─── Demo data ────────────────────────────────────────────────────────
@@ -358,7 +425,7 @@ class UserGuideScreenshots < ApplicationSystemTestCase
     ActionDispatch::Http::UploadedFile.new(tempfile: tempfile, filename: "#{title}.pdf", type: "application/pdf")
   end
 
-  def demo_bundle(tenant, name, titles, created_at:, note: nil, signing_rule: "all", publicly_visible: false)
+  def demo_bundle(tenant, name, titles, created_at:, note: nil, signing_rule: "all", publicly_visible: false, allowed_methods: %w[qes ades])
     Bundle.create!(
       tenant: tenant,
       name: name,
@@ -367,7 +434,7 @@ class UserGuideScreenshots < ApplicationSystemTestCase
       publicly_visible: publicly_visible,
       author_notifications_enabled: true,
       created_at: created_at,
-      contracts: titles.map { |title| demo_contract(tenant, title, created_at: created_at, allowed_methods: %w[qes ades]) }
+      contracts: titles.map { |title| demo_contract(tenant, title, created_at: created_at, allowed_methods: allowed_methods) }
     )
   end
 

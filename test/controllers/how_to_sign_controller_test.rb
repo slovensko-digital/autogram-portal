@@ -35,6 +35,13 @@ class HowToSignControllerTest < ActionDispatch::IntegrationTest
     assert_select "#sign a[href='#eid']", text: I18n.t("how_to_sign.index.guide.sign.eid_hint_link")
   end
 
+  test "the guide mentions signing without an ID card and links to the user guide" do
+    get how_to_sign_index_path
+
+    assert_select "section#guide #other-methods h3", text: I18n.t("how_to_sign.index.guide.other_methods.title")
+    assert_select "#other-methods a[href=?]", docs_path(anchor: "allowed-methods"), text: I18n.t("how_to_sign.index.guide.other_methods.link")
+  end
+
   test "the guide embeds the video with a link to its text version" do
     get how_to_sign_index_path
 

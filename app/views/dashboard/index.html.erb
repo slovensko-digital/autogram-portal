@@ -15,6 +15,7 @@
         <%= link_to t('.validation_warning.action'), contract_validation_records_path(state: 'expiring'), class: 'underline hover:text-yellow-600 transition-colors font-semibold' %>
       </p>
     <% end %>
+    <%= render "dashboard/awaiting_review", scans: @paper_scans_awaiting_review, count: @paper_scans_awaiting_review_count %>
     <%= render current_tenant.pro? ? "dashboard/pro" : "dashboard/basic" %>
   </div>
 </div>

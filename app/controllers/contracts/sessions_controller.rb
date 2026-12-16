@@ -231,6 +231,12 @@ class Contracts::SessionsController < ApplicationController
       return
     end
 
+    if @signer_contract&.paper_scan_awaiting_review?
+      redirect_to helpers.signing_page_path(@contract, recipient: @recipient, iframe: params[:iframe]),
+                  notice: t("paper_signatures.notices.awaiting_review")
+      return
+    end
+
     @signer_contract = AnonymousSigner.create!.signer_contracts.create!(contract: @contract) unless @signer_contract
   end
 

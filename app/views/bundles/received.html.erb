@@ -14,7 +14,7 @@
       <div class="flex items-center gap-2">
         <%= f.label :state, t('.filter_state'), class: "text-sm font-medium text-gray-700 whitespace-nowrap" %>
         <%= f.select :state,
-              [[t('.state_all'), ""], [t('.state_awaiting'), "awaiting"], [t('.state_signed'), "signed"], [t('.state_declined'), "declined"], [t('.state_superseded'), "superseded"]],
+              [[t('.state_all'), ""], [t('.state_awaiting'), "awaiting"], [t('.state_awaiting_review'), "awaiting_review"], [t('.state_signed'), "signed"], [t('.state_declined'), "declined"], [t('.state_superseded'), "superseded"]],
               { selected: @state.to_s },
               class: "rounded-lg border border-gray-500 bg-white px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
       </div>
@@ -103,6 +103,7 @@
             <% recipient = @recipients_by_bundle[bundle.id] %>
             <% personally_signed = recipient&.signed? %>
             <% personally_superseded = recipient&.superseded? %>
+            <% awaiting_review = @awaiting_review_bundle_ids.include?(bundle.id) %>
             <div class="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors">
               <div class="h-9 w-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                 <svg aria-hidden="true" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -120,6 +121,8 @@
                     <%= render 'shared/badge', color: 'gray', label: t('.state_superseded') %>
                   <% elsif personally_signed %>
                     <%= render 'shared/badge', color: 'green', label: t('.state_signed') %>
+                  <% elsif awaiting_review %>
+                    <%= render 'shared/badge', color: 'blue', label: t('.state_awaiting_review') %>
                   <% else %>
                     <%= render 'shared/badge', color: 'yellow', label: t('.state_awaiting') %>
                   <% end %>
@@ -144,6 +147,8 @@
                   <%= render 'shared/badge', color: 'gray', label: t('.state_superseded') %>
                 <% elsif personally_signed %>
                   <%= render 'shared/badge', color: 'green', label: t('.state_signed') %>
+                <% elsif awaiting_review %>
+                  <%= render 'shared/badge', color: 'blue', label: t('.state_awaiting_review') %>
                 <% else %>
                   <%= render 'shared/badge', color: 'yellow', label: t('.state_awaiting') %>
                 <% end %>
