@@ -78,11 +78,11 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "good_job", "~> 4.12"
+gem "good_job", "~> 4.24"
 
-gem "redis", "~> 6.0"
+gem "redis", "~> 6.1"
 
-gem "jwt", "~> 3.1"
+gem "jwt", "~> 3.4"
 
 gem "devise", "~> 5.0"
 gem "devise-i18n", "~> 1.15"
