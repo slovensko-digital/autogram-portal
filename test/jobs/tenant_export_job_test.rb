@@ -74,6 +74,7 @@ class TenantExportJobTest < ActiveJob::TestCase
   test "marks the export failed and tells the owner when the retries after interrupted workers run out" do
     job = TenantExportJob.new(@export)
     job.exception_executions = { [ GoodJob::InterruptError ].to_s => 9 }
+    GoodJob::CurrentThread.job = GoodJob::Job.new(active_job_id: job.job_id)
     GoodJob::CurrentThread.execution_interrupted = Time.current
 
     assert_emails 1 do
@@ -84,6 +85,7 @@ class TenantExportJobTest < ActiveJob::TestCase
     assert_equal I18n.t("tenant_export_mailer.failed.subject", locale: :sk), ActionMailer::Base.deliveries.last.subject
   ensure
     GoodJob::CurrentThread.execution_interrupted = nil
+    GoodJob::CurrentThread.job = nil
   end
 
   test "finishes without an e-mail when the requesting user was deleted" do
@@ -163,16 +165,19 @@ class TenantExportJobTest < ActiveJob::TestCase
   test "retries after an interrupted worker without failing or purging the export" do
     adapter = ActiveJob::Base.queue_adapter
     ActiveJob::Base.queue_adapter = :test # on the base class, so TenantExportJob keeps inheriting it afterwards
+    job = TenantExportJob.new(@export)
+    GoodJob::CurrentThread.job = GoodJob::Job.new(active_job_id: job.job_id)
     GoodJob::CurrentThread.execution_interrupted = Time.current
-    assert_no_error_reported { TenantExportJob.perform_now(@export) }
+    assert_no_error_reported { job.perform_now }
 
-    assert_equal [ TenantExportJob ], TenantExportJob.queue_adapter.enqueued_jobs.map { |job| job[:job] }
+    assert_equal [ TenantExportJob ], TenantExportJob.queue_adapter.enqueued_jobs.map { |enqueued| enqueued[:job] }
 
     @export.reload
     assert @export.pending?
     assert_not @export.failed?
   ensure
     GoodJob::CurrentThread.execution_interrupted = nil
+    GoodJob::CurrentThread.job = nil
     ActiveJob::Base.queue_adapter = adapter
   end
 end
