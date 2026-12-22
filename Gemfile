@@ -82,7 +82,7 @@ gem "good_job", "~> 4.24"
 
 gem "redis", "~> 6.1"
 
-gem "jwt", "~> 3.4"
+gem "jwt", "~> 3.5"
 
 gem "devise", "~> 5.0"
 gem "devise-i18n", "~> 1.15"
