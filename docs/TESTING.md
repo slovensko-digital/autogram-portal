@@ -1,0 +1,12 @@
+# Testing
+
+- Minitest with fixtures (`test/fixtures`); `tenants(:one)`/`(:two)` are Basic tenants owned by `users(:one)`/`(:two)`.
+- End-to-end signing flows: `test/integration/signature_request_flows_test.rb` (web) and `api_signature_request_flows_test.rb` (API). They use `test/support/signing_flow_helper.rb` (require it explicitly), which fakes Autogram validation for the whole test and signs through the real session/upload endpoints (`sign_with_autogram`). Add new signing scenarios there.
+- Signing session pages print `Rails.application.config.action_controller.default_url_options[:host]`; tests rendering them must set it and restore it to `{}` rather than nil (the helper does).
+- Integration tests sign in with `Devise::Test::IntegrationHelpers#sign_in`; for a user with several tenants, follow with `post tenant_selection_path(tenant_id: ...)`.
+- Authorization request tests need confirmed users; assert the actual Warden actor when a denial could otherwise pass anonymously. Fixture emails are placeholders: replace them locally when email validations are exercised.
+- List tests must include a matching nonempty record set and foreign-record exclusions. Empty results can hide invalid eager loads, such as the removed `Contract.user` association; `Membership.user` remains valid.
+- Unsaved documents read their content from the upload's tempfile (`Document#content`), so build them from `Rack::Test::UploadedFile` / `ActionDispatch::Http::UploadedFile`; `{ io:, filename: }` attachments raise `ActiveStorage::FileNotFoundError` during validation.
+- Use `bin/rails test` for the full suite; editor discovery may cover only a subset. System tests are separate (`bin/rails test:system`; CI runs both), and files under `test/` not ending in `_test.rb` (e.g. the user guide screenshots) run only when named explicitly. For ActiveJob enqueue assertions, use the test queue adapter locally instead of the default inline GoodJob adapter.
+- The test environment sets dummy Google and Entra OAuth credentials (`config/environments/test.rb`), so the Google and Microsoft sign-in routes exist and the sign-in/sign-up pages render; mock the callback with `OmniAuth.config.test_mode` (see `test/integration/staging_notice_test.rb`).
+- Minitest 6 is bundled without `minitest/mock`, so `stub` is unavailable: switch `Rails.env=` or `ENV` inside an `ensure` block instead (see `test/services/autogram_service_test.rb`).

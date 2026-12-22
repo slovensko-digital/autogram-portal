@@ -1,0 +1,11 @@
+# 03 Conventions
+
+- UI is Slovak by default; every user-facing string goes to both `config/locales/sk.yml` and `en.yml`, with identical keys (only Slovak `few` plural forms differ). After larger edits compare the flattened key sets: a mis-indented key shows "translation missing" in one language only. `:base` model errors live under `activerecord.errors.models.<model>.attributes.base.<key>`.
+- The product name is "Autogram Portal" with a short "a", also when declined in Slovak ("Autogram Portalu", "v Autogram Portali"); the common noun "portál" keeps the long "á".
+- Views: ERB + Tailwind + Stimulus/Alpine, importmap (no Node build). Tailwind v4 compiles only class names that appear literally in source files (views, helpers, locales); do not build them by interpolation such as `bg-#{color}-100` unless the full names exist elsewhere.
+- The user guide (`/docs`, `app/views/docs`) takes its texts from `docs.index` in both locales; when a documented screen changes, update the texts and retake the screenshots (command above).
+- External services are behind `AutogramEnvironment` (`autogram_service`, `avm_service`, `eidentita_service`, `ades_signing_service`); stub them there in tests.
+- Keep model annotations (annotaterb) up to date in models, fixtures and model tests.
+- Error reports (Rollbar) carry technical data only: `config/initializers/rollbar.rb` scrubs all parameter, body, cookie, session and job values and leaves out the IP address and the user (`test/lib/error_reporting_test.rb`, `test/integration/request_error_reports_test.rb`). Requests for pages that do not exist (`ActionController::RoutingError`) are not reported. Keep personal data and document names out of exception messages and `Rollbar.error` extras; correlate a report with our logs by its request id.
+- Request logs hold no documents, no data of people and no signing links: a new parameter that carries any of them belongs in `config/initializers/filter_parameter_logging.rb` (`test/lib/request_log_filter_test.rb`). The symbols there also hide matching attributes in `#inspect` of records.
+- Broadcast page refreshes with `broadcast_refresh_to`: it carries the request id, so the page that submitted the change ignores its own refresh. `broadcast_action_to(action: :refresh)` makes that page refresh itself and race its own redirect.
