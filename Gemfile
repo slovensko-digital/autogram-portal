@@ -106,5 +106,5 @@ gem "rack-cors", "~> 3.0"
 gem "prawn", "~> 2.4"
 gem "pdf-reader", "~> 2.16", require: false # only in the child process of PaperScan.page_count
 
-gem "rubyzip", "~> 3.7"
+gem "rubyzip", "~> 3.8"
 gem "csv"
